@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My laziness v0.1.1 — Dual Timer &amp; ETA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b101b;
+      --bg-elev: #0f1625;
+      --card: #131b2c;
+      --card-hover: #172136;
+      --border: #233049;
+      --border-soft: #1b263b;
+      --text: #e2e8f0;
+      --text-strong: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+    .strong { color: var(--text-strong); font-weight: 600; }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 16, 27, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner { max-width: 1380px; margin: 0 auto; padding: 12px 16px 0; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.22));
+      border: 1px solid rgba(56,189,248,0.45);
+      display: flex; align-items: center; justify-content: center; color: var(--cyan);
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; color: var(--text-strong); letter-spacing: -0.01em; line-height: 1.2; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: var(--muted); line-height: 1.2; }
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    /* Tabs */
+    .tabs-bar { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      appearance: none; background: transparent; border: none; color: var(--muted);
+      padding: 9px 12px; font-size: 12.5px; font-weight: 600; font-family: inherit;
+      cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text-strong); background: rgba(255,255,255,0.03); }
+    .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); background: rgba(56,189,248,0.08); }
+
+    /* Main & Footer */
+    .app-main { flex: 1; max-width: 1380px; width: 100%; margin: 0 auto; padding: 16px 16px 36px; }
+    .app-footer { border-top: 1px solid var(--border); padding: 12px 16px; background: var(--bg-elev); font-size: 12px; color: var(--dim); }
+    .footer-inner { max-width: 1380px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Layout Helpers */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-strong); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .card-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .justify-between { justify-content: space-between; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1080px) {
+      .grid-kpi, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .grid-kpi, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .header-inner { padding: 10px 12px 0; }
+      .app-main { padding: 12px 12px 28px; }
+    }
+
+    /* Strip KPI */
+    .kpi {
+      background: linear-gradient(180deg, rgba(19,27,44,1) 0%, rgba(15,22,37,1) 100%);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 16px; font-weight: 800; color: var(--text-strong); line-height: 1.25; }
+    .kpi-meta { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    /* Dual Timer Chip */
+    .dual-timer {
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .dual-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .dt-cd {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-weight: 700; font-size: 12.5px; color: var(--cyan);
+    }
+    .dt-eta {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 11.5px; color: var(--text-strong);
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-soft);
+      padding: 1px 7px; border-radius: 6px;
+    }
+    .dt-done {
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-weight: 700; font-size: 11.5px; color: #34d399;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.42);
+      padding: 2px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .dt-helper-est {
+      font-size: 11px; color: var(--violet); font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--bg-elev);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 6px 11px; border-radius: var(--radius-sm); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.14s; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--card-hover); border-color: #36496e; color: var(--text-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-cyan { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--cyan); }
+    .btn-emerald { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.45); color: var(--emerald); }
+    .btn-amber { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: var(--amber); }
+    .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: var(--rose); }
+    .btn-violet { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.45); color: var(--violet); }
+    .btn-solid-cyan { background: var(--cyan); border-color: var(--cyan); color: #082f49; }
+    .btn-solid-emerald { background: var(--emerald); border-color: var(--emerald); color: #022c22; }
+    .btn-solid-rose { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .input, .select, .textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text-strong); border-radius: var(--radius-sm);
+      padding: 7px 10px; font-family: inherit; font-size: 12.5px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--cyan); }
+    .textarea { font-family: var(--font-mono); font-size: 12px; line-height: 1.45; resize: vertical; }
+    .select-compact { width: auto; min-width: 140px; padding: 5px 9px; font-size: 12px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+
+    /* Badges & Pills */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .b-cyan { background: rgba(56,189,248,0.13); color: var(--cyan); border-color: rgba(56,189,248,0.35); }
+    .b-emerald { background: rgba(16,185,129,0.13); color: var(--emerald); border-color: rgba(16,185,129,0.35); }
+    .b-amber { background: rgba(245,158,11,0.13); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+    .b-rose { background: rgba(244,63,94,0.13); color: var(--rose); border-color: rgba(244,63,94,0.35); }
+    .b-violet { background: rgba(167,139,250,0.13); color: var(--violet); border-color: rgba(167,139,250,0.35); }
+    .b-slate { background: rgba(148,163,184,0.12); color: var(--muted); border-color: rgba(148,163,184,0.25); }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pill { appearance: none; background: var(--bg); border: 1px solid var(--border); color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .pill:hover { color: var(--text-strong); border-color: #3a4f75; }
+    .pill.active { background: rgba(56,189,248,0.16); color: var(--cyan); border-color: rgba(56,189,248,0.5); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 9px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; background: #0e1524; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+    /* Progress Bar */
+    .pbar { width: 100%; height: 5px; border-radius: 999px; background: #1c2740; overflow: hidden; }
+    .pbar-fill { height: 100%; border-radius: 999px; }
+
+    /* Switch */
+    .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; user-select: none; }
+    .switch input { appearance: none; width: 32px; height: 18px; background: #1e293b; border: 1px solid var(--border); border-radius: 999px; position: relative; cursor: pointer; margin: 0; flex-shrink: 0; }
+    .switch input::after { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); top: 2px; left: 2px; transition: transform 0.16s, background 0.16s; }
+    .switch input:checked { background: rgba(16,185,129,0.28); border-color: var(--emerald); }
+    .switch input:checked::after { transform: translateX(14px); background: var(--emerald); }
+
+    /* Alerts */
+    .alert-item { border-radius: 10px; padding: 10px 12px; border: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; gap: 4px; }
+    .alert-critical { border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.07); }
+    .alert-high { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
+    .alert-medium { border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.06); }
+    .alert-info { border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.06); }
+    .alert-pass { border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.05); }
+
+    /* Gantt Timeline */
+    .gantt-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+    .gantt-inner { min-width: 820px; }
+    .gantt-axis { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--border); background: #0e1626; height: 32px; }
+    .gantt-axis-label { padding: 0 10px; border-right: 1px solid var(--border); display: flex; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; position: sticky; left: 0; z-index: 6; background: #0e1626; }
+    .gantt-axis-track { position: relative; }
+    .gantt-tick { position: absolute; top: 0; bottom: 0; border-left: 1px dashed rgba(148,163,184,0.16); font-size: 10px; color: var(--dim); padding: 7px 0 0 4px; white-space: nowrap; }
+    .gantt-row { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--border-soft); min-height: 48px; }
+    .gantt-row:last-child { border-bottom: none; }
+    .gantt-label { padding: 6px 10px; border-right: 1px solid var(--border); background: #0d1422; display: flex; flex-direction: column; justify-content: center; gap: 2px; position: sticky; left: 0; z-index: 5; }
+    .gantt-track { position: relative; overflow: hidden; }
+    .gantt-sleep { position: absolute; top: 0; bottom: 0; pointer-events: none; z-index: 1; background: repeating-linear-gradient(-45deg, rgba(99,102,241,0.13), rgba(99,102,241,0.13) 6px, rgba(30,41,59,0.16) 6px, rgba(30,41,59,0.16) 12px); border-left: 1px solid rgba(129,140,248,0.22); border-right: 1px solid rgba(129,140,248,0.22); }
+    .gantt-now-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--rose); box-shadow: 0 0 8px rgba(244,63,94,0.85); z-index: 4; pointer-events: none; }
+    .gantt-helper-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed rgba(245,158,11,0.8); z-index: 3; pointer-events: auto; }
+    .gantt-bar { position: absolute; top: 7px; bottom: 7px; border-radius: 6px; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 10.5px; font-weight: 600; color: #f8fafc; overflow: hidden; white-space: nowrap; border: 1px solid transparent; }
+
+    /* Banner */
+    .banner { border-radius: 10px; padding: 9px 13px; font-size: 12.5px; border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .banner-emerald { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.35); color: #a7f3d0; }
+    .banner-amber { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.35); color: #fde68a; }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(2,6,23,0.78); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 580px; max-height: 88vh; overflow-y: auto; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    #toast-wrap { position: fixed; bottom: 16px; right: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 360px; }
+    .toast { pointer-events: auto; padding: 10px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 500; border: 1px solid var(--border); background: #111827; color: var(--text-strong); box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+    .toast-ok { border-color: rgba(16,185,129,0.5); color: #a7f3d0; }
+    .toast-warn { border-color: rgba(245,158,11,0.5); color: #fde68a; }
+    .toast-err { border-color: rgba(244,63,94,0.5); color: #fecdd3; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    details summary { cursor: pointer; font-weight: 600; color: var(--cyan); font-size: 12.5px; user-select: none; }
+  </style>
+</head>
+<body>
+  <!-- DOM Bridge cho AI (mặc định RỖNG khi AI Bridge đang TẮT) -->
+  <script type="application/json" id="ai-village-context"></script>
+
+  <div id="toast-wrap"></div>
+
+  <!-- Banner link chia sẻ #ai-share -->
+  <div id="share-banner" class="hidden" style="background:#083344;border-bottom:1px solid rgba(56,189,248,0.4);padding:8px 16px;">
+    <div style="max-width:1380px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#bae6fd;">
+      <span>🔗 Đang mở link chia sẻ chỉ đọc <code class="mono">#ai-share</code> (không ghi đè dữ liệu cục bộ).</span>
+      <div class="flex-row">
+        <button class="btn btn-sm btn-cyan" onclick="viewSharedPayload()">Xem JSON</button>
+        <button class="btn btn-sm" onclick="dismissShareBanner()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+            </svg>
+          </div>
+          <div>
+            <h1>My laziness <span class="badge b-cyan mono">v0.1.1 — Dual Timer &amp; ETA</span></h1>
+            <p>CoC Visual Planner · Rule Engine · AI Bridge</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <select id="header-village-select" class="select select-compact" aria-label="Chọn làng" onchange="selectVillage(this.value)"></select>
+          <button id="header-tz-btn" class="btn" onclick="toggleTimezone()" title="Đổi múi giờ hiển thị ETA">🌐 UTC+7</button>
+          <button id="header-fmt-btn" class="btn" onclick="toggleEtaFormat()" title="Chuyển kiểu hiển thị ETA gọn / chi tiết">ETA: Gọn</button>
+          <button id="header-ai-pill" class="btn btn-rose" onclick="switchTab('ai')">
+            <span class="dot" style="background:var(--rose)"></span>AI: ĐÃ KHÓA
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs-bar" role="tablist">
+        <button class="tab-btn" data-tab="overview" onclick="switchTab('overview')">📊 Tổng quan &amp; Timeline</button>
+        <button class="tab-btn" data-tab="rules" onclick="switchTab('rules')">⚙️ Plan Rules</button>
+        <button class="tab-btn" data-tab="buildings" onclick="switchTab('buildings')">🏰 Công trình &amp; Bẫy</button>
+        <button class="tab-btn" data-tab="heroes" onclick="switchTab('heroes')">👑 Tướng &amp; Trang bị</button>
+        <button class="tab-btn" data-tab="army" onclick="switchTab('army')">⚔️ Lính, Phép, Pet &amp; Máy</button>
+        <button class="tab-btn" data-tab="builder" onclick="switchTab('builder')">🛠️ Builder Base</button>
+        <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')">🤖 Cầu nối AI &amp; Nhập dữ liệu</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main"></main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span><strong>My laziness v0.1.1</strong> · 100% client-side (<code class="mono">localStorage</code>) · Zero backend · Zero API key · Zero <code class="mono">eval()</code></span>
+      <span class="mono muted" id="footer-clock">Đang đồng bộ đồng hồ...</span>
+    </div>
+  </footer>
+
+  <div id="generic-modal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box" id="generic-modal-body"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TỪ ĐIỂN ID RÕ RÀNG (KHÔNG BỊA TÊN CHO ID CHƯA XÁC MINH)
+    // =========================================================================
+    const ID_DICTIONARY = {
+      helpers: {
+        93000000: "Builder's Apprentice",
+        93000001: "Lab Assistant",
+        93000002: "Alchemist",
+        93000003: "Helper (ID 93000003)"
+      },
+      buildings: {
+        1000000: { name: "Army Camp", cat: "Quân đội" },
+        1000001: { name: "Town Hall", cat: "Tiện ích" },
+        1000002: { name: "Elixir Collector", cat: "Tài nguyên" },
+        1000003: { name: "Elixir Storage", cat: "Tài nguyên" },
+        1000004: { name: "Gold Mine", cat: "Tài nguyên" },
+        1000005: { name: "Gold Storage", cat: "Tài nguyên" },
+        1000006: { name: "Barracks", cat: "Quân đội" },
+        1000007: { name: "Laboratory", cat: "Quân đội" },
+        1000008: { name: "Cannon", cat: "Phòng thủ" },
+        1000009: { name: "Archer Tower", cat: "Phòng thủ" },
+        1000010: { name: "Wall", cat: "Tường" },
+        1000011: { name: "Wizard Tower", cat: "Phòng thủ" },
+        1000012: { name: "Air Defense", cat: "Phòng thủ" },
+        1000013: { name: "Mortar", cat: "Phòng thủ" },
+        1000014: { name: "Clan Castle", cat: "Quân đội" },
+        1000015: { name: "Builder's Hut", cat: "Tiện ích" },
+        1000019: { name: "Hidden Tesla", cat: "Phòng thủ" },
+        1000020: { name: "Spell Factory", cat: "Quân đội" },
+        1000021: { name: "X-Bow", cat: "Phòng thủ" },
+        1000023: { name: "Dark Elixir Drill", cat: "Tài nguyên" },
+        1000024: { name: "Dark Elixir Storage", cat: "Tài nguyên" },
+        1000026: { name: "Dark Barracks", cat: "Quân đội" },
+        1000027: { name: "Inferno Tower", cat: "Phòng thủ" },
+        1000028: { name: "Air Sweeper", cat: "Phòng thủ" },
+        1000029: { name: "Dark Spell Factory", cat: "Quân đội" },
+        1000032: { name: "Bomb Tower", cat: "Phòng thủ" },
+        1000059: { name: "Workshop", cat: "Quân đội" },
+        1000067: { name: "Scattershot", cat: "Phòng thủ" },
+        1000068: { name: "Pet House", cat: "Quân đội" },
+        1000070: { name: "Blacksmith", cat: "Quân đội" },
+        1000071: { name: "Hero Hall", cat: "Quân đội" },
+        1000072: { name: "Spell Tower", cat: "Phòng thủ" },
+        1000077: { name: "Monolith", cat: "Phòng thủ" },
+        1000084: { name: "Ricochet Cannon / Multi-Archer Tower (ID 1000084)", cat: "Phòng thủ", note: "Cặp 1000084 & 1000085 (mỗi loại 2 cái lv1); ghi cặp ID vì chưa xác nhận thứ tự riêng." },
+        1000085: { name: "Ricochet Cannon / Multi-Archer Tower (ID 1000085)", cat: "Phòng thủ", note: "Cặp 1000084 & 1000085 (mỗi loại 2 cái lv1); ghi cặp ID vì chưa xác nhận thứ tự riêng." },
+        1000089: { name: "Firespitter", cat: "Phòng thủ" },
+        1000093: { name: "Helper Hut", cat: "Tiện ích" },
+        1000097: { name: "Crafting Station", cat: "Phòng thủ" },
+        1000106: { name: "Công trình (ID 1000106)", cat: "Khác" }
+      },
+      traps: {
+        12000000: "Bomb", 12000001: "Spring Trap", 12000002: "Giant Bomb",
+        12000005: "Air Bomb", 12000006: "Seeking Air Mine", 12000008: "Skeleton Trap",
+        12000016: "Tornado Trap", 12000020: "Giga Bomb"
+      },
+      heroes: {
+        28000000: "Barbarian King", 28000001: "Archer Queen", 28000002: "Grand Warden",
+        28000004: "Royal Champion", 28000006: "Minion Prince", 28000007: "Dragon Duke"
+      },
+      pets: { 73000000: "L.A.S.S.I", 73000001: "Mighty Yak", 73000002: "Electro Owl", 73000003: "Unicorn" },
+      units: {
+        4000000: "Barbarian", 4000001: "Archer", 4000002: "Goblin", 4000003: "Giant",
+        4000004: "Wall Breaker", 4000005: "Balloon", 4000006: "Wizard", 4000007: "Healer",
+        4000008: "Dragon", 4000009: "P.E.K.K.A", 4000010: "Minion", 4000011: "Hog Rider",
+        4000012: "Valkyrie", 4000013: "Golem", 4000015: "Witch", 4000017: "Lava Hound",
+        4000022: "Bowler", 4000023: "Baby Dragon", 4000024: "Miner", 4000053: "Yeti",
+        4000058: "Ice Golem", 4000059: "Electro Dragon", 4000065: "Dragon Rider",
+        4000082: "Headhunter", 4000195: "Barch Squad"
+      },
+      sieges: {
+        4000051: "Wall Wrecker", 4000052: "Battle Blimp", 4000062: "Stone Slammer",
+        4000075: "Log Launcher", 4000087: "Flame Flinger", 4000091: "Siege Barracks"
+      },
+      equipment: {
+        90000000: "Barbarian Puppet", 90000001: "Rage Vial", 90000002: "Archer Puppet",
+        90000003: "Invisibility Vial", 90000004: "Eternal Tome", 90000005: "Life Gem",
+        90000006: "Seeking Shield", 90000008: "Earthquake Boots", 90000010: "Giant Gauntlet",
+        90000011: "Vampstache", 90000014: "Spiky Ball", 90000015: "Frozen Arrow",
+        90000017: "Giant Arrow", 90000020: "Healer Puppet", 90000022: "Fireball",
+        90000024: "Rage Gem", 90000035: "Dark Crown", 90000039: "Magic Mirror",
+        90000063: "Blizzard Axe"
+      },
+      buildings2: {
+        1000033: "Wall (BB)", 1000034: "Builder Hall", 1000035: "Gold Mine (BB)",
+        1000036: "Gold Storage (BB)", 1000037: "Elixir Collector (BB)", 1000038: "Elixir Storage (BB)",
+        1000039: "Clock Tower", 1000040: "Builder Barracks", 1000042: "Army Camp (BB)",
+        1000049: "Công trình BB (ID 1000049)", 1000050: "Firecrackers", 1000055: "Crusher"
+      },
+      traps2: {
+        12000010: "Spring Trap (BB)", 12000011: "BB Bẫy (ID 12000011)",
+        12000013: "BB Bẫy (ID 12000013)", 12000014: "Mega Mine (BB)"
+      },
+      heroes2: { 28000003: "Battle Machine", 28000005: "Battle Copter" }
+    };
+
+    function resolveName(col, id) {
+      if (col === 'buildings') return ID_DICTIONARY.buildings[id]?.name || `Công trình (ID ${id})`;
+      if (col === 'traps') return ID_DICTIONARY.traps[id] || `Bẫy (ID ${id})`;
+      if (col === 'helpers') return ID_DICTIONARY.helpers[id] || `Helper (ID ${id})`;
+      if (col === 'units') return ID_DICTIONARY.units[id] || ID_DICTIONARY.sieges[id] || `Lính (ID ${id})`;
+      if (col === 'pets') return ID_DICTIONARY.pets[id] || `Pet (ID ${id})`;
+      if (col === 'heroes') return ID_DICTIONARY.heroes[id] || `Tướng (ID ${id})`;
+      if (col === 'equipment') return ID_DICTIONARY.equipment[id] || `Equipment (ID ${id})`;
+      if (col === 'buildings2') return ID_DICTIONARY.buildings2[id] || `Công trình BB (ID ${id})`;
+      if (col === 'traps2') return ID_DICTIONARY.traps2[id] || `Bẫy BB (ID ${id})`;
+      if (col === 'heroes2') return ID_DICTIONARY.heroes2[id] || `Tướng BB (ID ${id})`;
+      return `ID ${id}`;
+    }
+
+    // =========================================================================
+    // 2. DỮ LIỆU THẬT NẠP SẴN (#L2RPGLU2U)
+    // =========================================================================
+    const PRELOADED_API_JSON = {"tag":"#L2RPGLU2U","name":"rồng đi lạc","townHallLevel":17,"townHallWeaponLevel":1,"expLevel":145,"trophies":48,"bestTrophies":3660,"warStars":348,"attackWins":0,"defenseWins":0,"builderHallLevel":9,"builderBaseTrophies":2854,"bestBuilderBaseTrophies":2867,"role":"member","warPreference":"out","donations":1339,"donationsReceived":201,"clanCapitalContributions":53477,"clan":{"tag":"#2CGLLC9V2","name":"AE Sơn Động","clanLevel":5},"leagueTier":{"id":105000014,"name":"Valkyrie League 14"},"builderBaseLeague":{"id":44000024,"name":"Iron League II"},"labels":[{"name":"Farming"},{"name":"Newbie"},{"name":"Amateur Attacker"}],"achievements":[{"name":"Bigger Coffers","stars":3,"value":14,"target":10,"village":"home"},{"name":"Get those Goblins!","stars":3,"value":159,"target":150,"village":"home"},{"name":"Bigger & Better","stars":3,"value":17,"target":8,"village":"home"},{"name":"Nice and Tidy","stars":3,"value":1991,"target":500,"village":"home"},{"name":"Gold Grab","stars":3,"value":1770456832,"target":100000000,"village":"home"},{"name":"Elixir Escapade","stars":3,"value":1785940322,"target":100000000,"village":"home"},{"name":"Heroic Heist","stars":3,"value":12796461,"target":1000000,"village":"home"},{"name":"Empire Builder","stars":3,"value":9,"target":4,"village":"home"},{"name":"Friend in Need","stars":3,"value":26357,"target":25000,"village":"home"},{"name":"War Hero","stars":2,"value":348,"target":1000,"village":"home"},{"name":"War League Legend","stars":2,"value":160,"target":250,"village":"home"},{"name":"Clan War Wealth","stars":3,"value":308988884,"target":100000000,"village":"home"},{"name":"High Gear","stars":3,"value":3,"target":3,"village":"builderBase"},{"name":"Dragon Slayer","stars":1,"value":2,"target":1,"village":"home"},{"name":"Ungrateful Child","stars":0,"value":0,"target":1,"village":"home"},{"name":"Supercharger","stars":0,"value":0,"target":5,"village":"home"},{"name":"Crafting Connoisseur","stars":0,"value":0,"target":5,"village":"home"},{"name":"Most Valuable Clanmate","stars":1,"value":53477,"target":500000,"village":"clanCapital"}],"troops":[{"name":"Barbarian","level":10,"maxLevel":14,"village":"home"},{"name":"Archer","level":10,"maxLevel":15,"village":"home"},{"name":"Goblin","level":8,"maxLevel":11,"village":"home"},{"name":"Giant","level":8,"maxLevel":15,"village":"home"},{"name":"Wall Breaker","level":9,"maxLevel":15,"village":"home"},{"name":"Balloon","level":9,"maxLevel":14,"village":"home"},{"name":"Wizard","level":10,"maxLevel":15,"village":"home"},{"name":"Healer","level":5,"maxLevel":12,"village":"home"},{"name":"Dragon","level":8,"maxLevel":14,"village":"home"},{"name":"P.E.K.K.A","level":8,"maxLevel":14,"village":"home"},{"name":"Minion","level":7,"maxLevel":15,"village":"home"},{"name":"Hog Rider","level":7,"maxLevel":16,"village":"home"},{"name":"Valkyrie","level":8,"maxLevel":13,"village":"home"},{"name":"Golem","level":5,"maxLevel":16,"village":"home"},{"name":"Witch","level":5,"maxLevel":9,"village":"home"},{"name":"Lava Hound","level":5,"maxLevel":9,"village":"home"},{"name":"Bowler","level":4,"maxLevel":11,"village":"home"},{"name":"Baby Dragon","level":6,"maxLevel":13,"village":"home"},{"name":"Miner","level":6,"maxLevel":13,"village":"home"},{"name":"Raged Barbarian","level":11,"maxLevel":20,"village":"builderBase"},{"name":"Sneaky Archer","level":10,"maxLevel":20,"village":"builderBase"},{"name":"Beta Minion","level":12,"maxLevel":20,"village":"builderBase"},{"name":"Boxer Giant","level":12,"maxLevel":20,"village":"builderBase"},{"name":"Bomber","level":5,"maxLevel":20,"village":"builderBase"},{"name":"Power P.E.K.K.A","level":1,"maxLevel":20,"village":"builderBase"},{"name":"Cannon Cart","level":12,"maxLevel":20,"village":"builderBase"},{"name":"Drop Ship","level":1,"maxLevel":20,"village":"builderBase"},{"name":"Baby Dragon","level":9,"maxLevel":20,"village":"builderBase"},{"name":"Night Witch","level":14,"maxLevel":20,"village":"builderBase"},{"name":"Wall Wrecker","level":3,"maxLevel":6,"village":"home"},{"name":"Battle Blimp","level":3,"maxLevel":6,"village":"home"},{"name":"Yeti","level":4,"maxLevel":9,"village":"home"},{"name":"Rocket Balloon","level":1,"maxLevel":10,"superTroopIsActive":true,"village":"home"},{"name":"Ice Golem","level":2,"maxLevel":9,"village":"home"},{"name":"Electro Dragon","level":4,"maxLevel":10,"village":"home"},{"name":"Stone Slammer","level":4,"maxLevel":6,"village":"home"},{"name":"Dragon Rider","level":1,"maxLevel":7,"village":"home"},{"name":"Siege Barracks","level":1,"maxLevel":6,"village":"home"},{"name":"Headhunter","level":1,"maxLevel":5,"village":"home"},{"name":"Log Launcher","level":1,"maxLevel":6,"village":"home"},{"name":"Flame Flinger","level":1,"maxLevel":6,"village":"home"},{"name":"Barch Squad","level":1,"maxLevel":3,"village":"home"},{"name":"L.A.S.S.I","level":2,"maxLevel":15,"village":"home"},{"name":"Mighty Yak","level":1,"maxLevel":15,"village":"home"},{"name":"Electro Owl","level":6,"maxLevel":15,"village":"home"},{"name":"Unicorn","level":1,"maxLevel":15,"village":"home"}],"heroes":[{"name":"Barbarian King","level":65,"maxLevel":115,"equipment":[{"name":"Spiky Ball","level":18,"maxLevel":27},{"name":"Blizzard Axe","level":20,"maxLevel":33}],"village":"home"},{"name":"Archer Queen","level":70,"maxLevel":115,"equipment":[{"name":"Giant Arrow","level":15,"maxLevel":18},{"name":"Magic Mirror","level":12,"maxLevel":27}],"village":"home"},{"name":"Grand Warden","level":42,"maxLevel":90,"equipment":[{"name":"Fireball","level":14,"maxLevel":27},{"name":"Eternal Tome","level":10,"maxLevel":18}],"village":"home"},{"name":"Battle Machine","level":10,"maxLevel":35,"village":"builderBase"},{"name":"Royal Champion","level":6,"maxLevel":60,"equipment":[{"name":"Royal Gem","level":1,"maxLevel":18},{"name":"Seeking Shield","level":2,"maxLevel":18}],"village":"home"},{"name":"Minion Prince","level":40,"maxLevel":100,"equipment":[{"name":"Dark Orb","level":1,"maxLevel":18},{"name":"Henchmen Puppet","level":1,"maxLevel":18}],"village":"home"},{"name":"Battle Copter","level":1,"maxLevel":35,"village":"builderBase"},{"name":"Dragon Duke","level":1,"maxLevel":30,"equipment":[{"name":"Flame Blower","level":1,"maxLevel":18},{"name":"Fire Heart","level":1,"maxLevel":18}],"village":"home"}],"heroEquipment":[{"name":"Giant Gauntlet","level":14,"maxLevel":27},{"name":"Spiky Ball","level":18,"maxLevel":27},{"name":"Frozen Arrow","level":12,"maxLevel":27},{"name":"Fireball","level":14,"maxLevel":27},{"name":"Dark Crown","level":12,"maxLevel":27},{"name":"Magic Mirror","level":12,"maxLevel":27},{"name":"Blizzard Axe","level":20,"maxLevel":33},{"name":"Barbarian Puppet","level":5,"maxLevel":18},{"name":"Rage Vial","level":5,"maxLevel":18},{"name":"Archer Puppet","level":9,"maxLevel":18},{"name":"Invisibility Vial","level":11,"maxLevel":18},{"name":"Eternal Tome","level":10,"maxLevel":18},{"name":"Life Gem","level":9,"maxLevel":18},{"name":"Seeking Shield","level":2,"maxLevel":18},{"name":"Earthquake Boots","level":2,"maxLevel":18},{"name":"Vampstache","level":6,"maxLevel":18},{"name":"Giant Arrow","level":15,"maxLevel":18},{"name":"Healer Puppet","level":6,"maxLevel":18},{"name":"Rage Gem","level":8,"maxLevel":18},{"name":"Royal Gem","level":1,"maxLevel":18},{"name":"Healing Tome","level":1,"maxLevel":18},{"name":"Henchmen Puppet","level":1,"maxLevel":18},{"name":"Dark Orb","level":1,"maxLevel":18},{"name":"Metal Pants","level":1,"maxLevel":18},{"name":"Noble Iron","level":1,"maxLevel":18},{"name":"Fire Heart","level":1,"maxLevel":18},{"name":"Flame Blower","level":1,"maxLevel":18}],"spells":[{"name":"Lightning Spell","level":9,"maxLevel":14},{"name":"Healing Spell","level":7,"maxLevel":13},{"name":"Rage Spell","level":6,"maxLevel":7},{"name":"Jump Spell","level":3,"maxLevel":5},{"name":"Freeze Spell","level":7,"maxLevel":8},{"name":"Poison Spell","level":4,"maxLevel":13},{"name":"Earthquake Spell","level":3,"maxLevel":8},{"name":"Haste Spell","level":4,"maxLevel":8},{"name":"Clone Spell","level":7,"maxLevel":9},{"name":"Skeleton Spell","level":3,"maxLevel":8},{"name":"Bat Spell","level":5,"maxLevel":9},{"name":"Invisibility Spell","level":4,"maxLevel":4},{"name":"Recall Spell","level":2,"maxLevel":7},{"name":"Overgrowth Spell","level":2,"maxLevel":5}]};
+
+    const PRELOADED_EXPORT_JSON = {"tag":"#L2RPGLU2U","timestamp":1797757408,"helpers":[{"data":93000000,"lvl":3,"helper_cooldown":62731},{"data":93000001,"lvl":2,"helper_cooldown":62731},{"data":93000002,"lvl":3},{"data":93000003,"lvl":1,"helper_cooldown":62731}],"buildings":[{"data":1000001,"lvl":17,"weapon":1},{"data":1000008,"lvl":18,"gear_up":1},{"data":1000009,"lvl":19,"timer":25877},{"data":1000013,"lvl":12,"gear_up":1},{"data":1000009,"lvl":18,"timer":17457},{"data":1000008,"lvl":18,"timer":3047},{"data":1000009,"lvl":17,"gear_up":1},{"data":1000008,"lvl":18,"timer":3049},{"data":1000097,"types":[{"data":103000011,"modules":[{"data":102000033,"lvl":1},{"data":102000034,"lvl":1},{"data":102000035,"lvl":1}]},{"data":103000012,"modules":[{"data":102000036,"lvl":1},{"data":102000037,"lvl":1},{"data":102000038,"lvl":1}]},{"data":103000013,"modules":[{"data":102000039,"lvl":1},{"data":102000040,"lvl":1},{"data":102000041,"lvl":1}]}]},{"data":1000089,"lvl":0,"timer":183273,"helper_recurrent":true},{"data":1000000,"lvl":11,"cnt":4},{"data":1000002,"lvl":15,"cnt":7},{"data":1000003,"lvl":13,"cnt":4},{"data":1000004,"lvl":15,"cnt":7},{"data":1000005,"lvl":13,"cnt":3},{"data":1000005,"lvl":14,"cnt":1},{"data":1000006,"lvl":15,"cnt":1},{"data":1000007,"lvl":13,"cnt":1},{"data":1000009,"lvl":1,"cnt":1},{"data":1000009,"lvl":17,"cnt":1},{"data":1000010,"lvl":16,"cnt":204},{"data":1000010,"lvl":17,"cnt":121},{"data":1000011,"lvl":11,"cnt":2},{"data":1000011,"lvl":12,"cnt":3},{"data":1000012,"lvl":10,"cnt":2},{"data":1000012,"lvl":11,"cnt":2},{"data":1000013,"lvl":12,"cnt":3},{"data":1000014,"lvl":9,"cnt":1},{"data":1000015,"lvl":1,"cnt":5},{"data":1000019,"lvl":10,"cnt":4},{"data":1000019,"lvl":11,"cnt":1},{"data":1000020,"lvl":7,"cnt":1},{"data":1000021,"lvl":7,"cnt":4},{"data":1000023,"lvl":9,"cnt":3},{"data":1000024,"lvl":8,"cnt":1},{"data":1000026,"lvl":9,"cnt":1},{"data":1000027,"lvl":6,"cnt":1},{"data":1000027,"lvl":7,"cnt":2},{"data":1000028,"lvl":7,"cnt":2},{"data":1000029,"lvl":6,"cnt":1},{"data":1000032,"lvl":7,"cnt":2},{"data":1000059,"lvl":6,"cnt":1},{"data":1000067,"lvl":2,"cnt":2},{"data":1000068,"lvl":4,"cnt":1},{"data":1000070,"lvl":6,"cnt":1},{"data":1000071,"lvl":11,"cnt":1},{"data":1000072,"lvl":1,"cnt":2},{"data":1000077,"lvl":1,"cnt":1},{"data":1000084,"lvl":1,"cnt":2},{"data":1000085,"lvl":1,"cnt":2},{"data":1000093,"lvl":1,"cnt":1},{"data":1000106,"lvl":1,"cnt":1}],"traps":[{"data":12000000,"lvl":1,"cnt":1},{"data":12000000,"lvl":3,"cnt":1},{"data":12000000,"lvl":6,"cnt":3},{"data":12000000,"lvl":7,"cnt":3},{"data":12000001,"lvl":1,"cnt":1},{"data":12000001,"lvl":3,"cnt":5},{"data":12000001,"lvl":4,"cnt":2},{"data":12000001,"lvl":5,"cnt":1},{"data":12000002,"lvl":1,"cnt":2},{"data":12000002,"lvl":3,"cnt":3},{"data":12000002,"lvl":4,"cnt":2},{"data":12000002,"lvl":5,"cnt":1},{"data":12000005,"lvl":1,"cnt":1},{"data":12000005,"lvl":3,"cnt":1},{"data":12000005,"lvl":4,"cnt":2},{"data":12000005,"lvl":5,"cnt":3},{"data":12000006,"lvl":1,"cnt":5},{"data":12000006,"lvl":2,"cnt":3},{"data":12000006,"lvl":3,"cnt":1},{"data":12000008,"lvl":1,"cnt":1},{"data":12000008,"lvl":3,"cnt":2},{"data":12000008,"lvl":4,"cnt":1},{"data":12000016,"lvl":3,"cnt":1},{"data":12000020,"lvl":1,"cnt":1}],"decos":[{"data":18000008,"cnt":1},{"data":18000033,"cnt":1},{"data":18000061,"cnt":1},{"data":18000065,"cnt":1},{"data":18000067,"cnt":1},{"data":18000184,"cnt":1},{"data":18000192,"cnt":1}],"obstacles":[{"data":8000007,"cnt":1},{"data":8000080,"cnt":2},{"data":8000082,"cnt":3},{"data":8000084,"cnt":1},{"data":8000131,"cnt":1},{"data":8000135,"cnt":1},{"data":8000140,"cnt":3}],"units":[{"data":4000000,"lvl":10},{"data":4000001,"lvl":10},{"data":4000002,"lvl":8},{"data":4000003,"lvl":8},{"data":4000004,"lvl":9},{"data":4000005,"lvl":9},{"data":4000006,"lvl":10},{"data":4000007,"lvl":5},{"data":4000008,"lvl":8},{"data":4000009,"lvl":8},{"data":4000010,"lvl":7},{"data":4000011,"lvl":7},{"data":4000012,"lvl":8},{"data":4000013,"lvl":5},{"data":4000015,"lvl":5},{"data":4000017,"lvl":5},{"data":4000022,"lvl":4},{"data":4000023,"lvl":6},{"data":4000024,"lvl":6},{"data":4000053,"lvl":4,"timer":47415,"helper_recurrent":true},{"data":4000058,"lvl":2},{"data":4000059,"lvl":4},{"data":4000065,"lvl":1},{"data":4000082,"lvl":1},{"data":4000195,"lvl":1}],"siege_machines":[{"data":4000051,"lvl":3},{"data":4000052,"lvl":3},{"data":4000062,"lvl":4},{"data":4000075,"lvl":1},{"data":4000087,"lvl":1},{"data":4000091,"lvl":1}],"heroes":[{"data":28000000,"lvl":65},{"data":28000001,"lvl":70},{"data":28000002,"lvl":42},{"data":28000004,"lvl":6},{"data":28000006,"lvl":40},{"data":28000007,"lvl":1}],"spells":[{"data":26000000,"lvl":9},{"data":26000001,"lvl":7},{"data":26000002,"lvl":6},{"data":26000003,"lvl":3},{"data":26000005,"lvl":7},{"data":26000009,"lvl":4},{"data":26000010,"lvl":3},{"data":26000011,"lvl":4},{"data":26000016,"lvl":7},{"data":26000017,"lvl":3},{"data":26000028,"lvl":5},{"data":26000035,"lvl":4},{"data":26000053,"lvl":2},{"data":26000070,"lvl":2}],"pets":[{"data":73000000,"lvl":2},{"data":73000001,"lvl":1},{"data":73000002,"lvl":6,"timer":60588},{"data":73000003,"lvl":1}],"equipment":[{"data":90000000,"lvl":5},{"data":90000001,"lvl":5},{"data":90000002,"lvl":9},{"data":90000003,"lvl":11},{"data":90000004,"lvl":10},{"data":90000005,"lvl":9},{"data":90000006,"lvl":2},{"data":90000007,"lvl":1},{"data":90000008,"lvl":2},{"data":90000010,"lvl":14},{"data":90000011,"lvl":6},{"data":90000013,"lvl":1},{"data":90000014,"lvl":18},{"data":90000015,"lvl":12},{"data":90000016,"lvl":1},{"data":90000017,"lvl":15},{"data":90000019,"lvl":1},{"data":90000020,"lvl":6},{"data":90000022,"lvl":14},{"data":90000024,"lvl":8},{"data":90000032,"lvl":1},{"data":90000034,"lvl":1},{"data":90000035,"lvl":12},{"data":90000039,"lvl":12},{"data":90000040,"lvl":1},{"data":90000041,"lvl":1},{"data":90000042,"lvl":1},{"data":90000043,"lvl":1},{"data":90000044,"lvl":1},{"data":90000047,"lvl":1},{"data":90000048,"lvl":1},{"data":90000049,"lvl":1},{"data":90000050,"lvl":1},{"data":90000051,"lvl":1},{"data":90000052,"lvl":1},{"data":90000053,"lvl":1},{"data":90000057,"lvl":1},{"data":90000060,"lvl":1},{"data":90000061,"lvl":1},{"data":90000062,"lvl":1},{"data":90000063,"lvl":20}],"house_parts":[82000000,82000001,82000008,82000009,82000010,82000011,82000013,82000014,82000015,82000048,82000053,82000058,82000059,82000060,82000061,82000062,82000063],"skins":[52000015,52000292,52000389],"building_variants":[],"sceneries":[],"buildings2":[{"data":1000037,"lvl":8,"timer":14755},{"data":1000035,"lvl":8,"timer":60815},{"data":1000049,"lvl":0,"timer":8885},{"data":1000033,"lvl":1,"cnt":20},{"data":1000033,"lvl":3,"cnt":88},{"data":1000033,"lvl":4,"cnt":72},{"data":1000034,"lvl":9,"cnt":1},{"data":1000035,"lvl":8,"cnt":1},{"data":1000035,"lvl":9,"cnt":1},{"data":1000036,"lvl":8,"cnt":2},{"data":1000037,"lvl":8,"cnt":2},{"data":1000038,"lvl":7,"cnt":1},{"data":1000038,"lvl":8,"cnt":1},{"data":1000039,"lvl":7,"cnt":1},{"data":1000040,"lvl":10,"cnt":1},{"data":1000041,"lvl":4,"cnt":1},{"data":1000041,"lvl":5,"cnt":1},{"data":1000041,"lvl":6,"cnt":1},{"data":1000042,"lvl":1,"cnt":6},{"data":1000043,"lvl":3,"cnt":1},{"data":1000043,"lvl":5,"cnt":1},{"data":1000043,"lvl":6,"cnt":1},{"data":1000044,"lvl":3,"cnt":1},{"data":1000044,"lvl":6,"cnt":2},{"data":1000045,"lvl":8,"cnt":1},{"data":1000046,"lvl":8,"cnt":1},{"data":1000047,"lvl":1,"cnt":1},{"data":1000048,"lvl":5,"cnt":2},{"data":1000048,"lvl":6,"cnt":1},{"data":1000049,"lvl":1,"cnt":1},{"data":1000050,"lvl":4,"cnt":2},{"data":1000050,"lvl":5,"cnt":3},{"data":1000051,"lvl":5,"cnt":1},{"data":1000052,"lvl":1,"cnt":1},{"data":1000053,"lvl":1,"cnt":1},{"data":1000054,"lvl":7,"cnt":1},{"data":1000055,"lvl":4,"cnt":1},{"data":1000055,"lvl":5,"cnt":1},{"data":1000056,"lvl":4,"cnt":1},{"data":1000057,"lvl":2,"cnt":1},{"data":1000058,"lvl":5,"cnt":1},{"data":1000063,"lvl":1,"cnt":1},{"data":1000065,"lvl":1,"cnt":1},{"data":1000078,"lvl":1,"cnt":1},{"data":1000080,"lvl":1,"cnt":1},{"data":1000082,"lvl":1,"cnt":1}],"traps2":[{"data":12000010,"lvl":1,"cnt":3},{"data":12000010,"lvl":2,"cnt":1},{"data":12000010,"lvl":3,"cnt":2},{"data":12000011,"lvl":2,"cnt":1},{"data":12000011,"lvl":5,"cnt":2},{"data":12000011,"lvl":6,"cnt":2},{"data":12000013,"lvl":6,"cnt":2},{"data":12000013,"lvl":7,"cnt":3},{"data":12000014,"lvl":1,"cnt":1},{"data":12000014,"lvl":2,"cnt":1},{"data":12000014,"lvl":6,"cnt":1},{"data":12000014,"lvl":7,"cnt":1}],"decos2":[{"data":18000038,"cnt":4},{"data":18000042,"cnt":25},{"data":18000044,"cnt":2}],"obstacles2":[{"data":8000055,"cnt":1},{"data":8000063,"cnt":14},{"data":8000064,"cnt":11},{"data":8000095,"cnt":1},{"data":8000098,"cnt":1},{"data":8000106,"cnt":1},{"data":8000107,"cnt":2}],"units2":[{"data":4000031,"lvl":11},{"data":4000032,"lvl":10},{"data":4000033,"lvl":12},{"data":4000034,"lvl":12},{"data":4000035,"lvl":5},{"data":4000036,"lvl":13},{"data":4000037,"lvl":12},{"data":4000038,"lvl":11},{"data":4000041,"lvl":9},{"data":4000042,"lvl":14}],"heroes2":[{"data":28000003,"lvl":10},{"data":28000005,"lvl":15}],"skins2":[],"building_variants2":[],"sceneries2":[],"emotes":[126000000,126000001,126000002,126000003,126000004],"boosts":{"clocktower_cooldown":30674}};
+
+    const PRELOADED_RULE_PACK = {
+      schema_version: "1.0",
+      pack_id: "rush_th18_l2rpglu2u",
+      title: "Rush TH18 — Ưu tiên điều kiện gộp & tối ưu Helper",
+      village_scope: "#L2RPGLU2U",
+      enabled: true,
+      expires_at: null,
+      suppress_hints: [
+        {
+          reason: "AT thường cấp 1 không chặn điều kiện gộp Multi-Gear Tower khi đang rush",
+          match: { collection: "buildings", data: 1000009, gear_up: false, max_lvl: 1 }
+        }
+      ],
+      rules: [
+        {
+          id: "merged_pairs_placed", type: "entity_count", severity: "critical", enabled: true, hide_when_pass: true,
+          message: "Chưa đặt đủ 2 cặp công trình gộp (1000084 & 1000085): hiện có {actual}/{expected}.",
+          pass_message: "Đã đặt đủ 4/4 công trình gộp (1000084 & 1000085).",
+          params: { collection: "buildings", where: { data_in: [1000084, 1000085], min_lvl: 1 }, op: ">=", expected: 4 }
+        },
+        {
+          id: "firespitter_pair", type: "entity_count", severity: "high", enabled: true, hide_when_pass: true,
+          message: "Mới có {actual}/{expected} Firespitter (tính cả cái đang xây) — dành thợ rảnh đặt nốt cái #2.",
+          pass_message: "Đã đặt đủ 2/2 Firespitter.",
+          params: { collection: "buildings", where: { data: 1000089, min_lvl: 0 }, op: ">=", expected: 2 }
+        },
+        {
+          id: "gear_up_priority", type: "priority_mismatch", severity: "high", enabled: true, hide_when_pass: true,
+          message: "Có Cannon/AT thường đang chiếm thợ ({distractors}) trong khi tháp gear_up dưới cấp 21 lại rảnh ({targets}).",
+          pass_message: "Tháp gear_up đang được ưu tiên đúng kế hoạch.",
+          params: {
+            collection: "buildings",
+            target_where: { data_in: [1000008, 1000009], gear_up: true, max_lvl: 20, idle: true },
+            distractor_where: { data_in: [1000008, 1000009], gear_up: false, upgrading: true }
+          }
+        },
+        {
+          id: "lab_helper_gap", type: "timer_gap", severity: "medium", enabled: true, hide_when_pass: true,
+          message: "Lab ({finish_name} xong {finish_time}) hoàn thành sớm hơn cooldown Lab Assistant ({ready_time}) khoảng {gap_hhmm} — xếp sẵn lính mới để không phí chu kỳ.",
+          pass_message: "Lịch Lab khớp tốt với cooldown Lab Assistant.",
+          params: {
+            finish_source: { collection: "units", upgrading: true },
+            ready_source: { collection: "helpers", data: 93000001 },
+            min_gap_seconds: 3600
+          }
+        },
+        {
+          id: "alchemist_ready", type: "helper_ready", severity: "info", enabled: true, hide_when_pass: true,
+          message: "Alchemist đang sẵn sàng — có thể đổi Gold/Elixir/DE nếu lệch tài nguyên khi thợ rảnh.",
+          pass_message: "Alchemist đang hồi chiêu.",
+          params: { helper_data: 93000002 }
+        }
+      ]
+    };
+
+    const DEFAULT_MANUAL = {
+      sleep_start: "23:30",
+      sleep_end: "07:00",
+      timezone: "Asia/Ho_Chi_Minh",
+      time_boost_pct: 0,
+      event_deadline: "",
+      inventory_note: ""
+    };
+
+    // =========================================================================
+    // 3. RULE ENGINE (PURE DECLARATIVE JSON — ZERO eval())
+    // =========================================================================
+    const KNOWN_RULE_TYPES = new Set(['entity_count', 'priority_mismatch', 'timer_gap', 'helper_ready', 'deadline_check']);
+
+    function normalizeSnapshot(exportJson, apiJson = null, manualInputs = {}, nowSec = Math.floor(Date.now() / 1000)) {
+      const expTs = exportJson?.timestamp || nowSec;
+      const elapsed = Math.max(0, nowSec - expTs);
+      const expand = (arr = []) => {
+        const out = [];
+        for (const item of arr) {
+          const hasTimer = item.timer !== undefined;
+          const rawRem = hasTimer ? (item.timer - elapsed) : 0;
+          const rem = hasTimer ? Math.max(0, rawRem) : 0;
+          const cnt = item.cnt ?? 1;
+          const base = {
+            ...item,
+            gear_up: Boolean(item.gear_up),
+            helper_recurrent: Boolean(item.helper_recurrent),
+            has_timer: hasTimer,
+            total_timer_sec: hasTimer ? item.timer : 0,
+            raw_rem_sec: rawRem,
+            rem_sec: rem,
+            upgrading: hasTimer && rawRem > 0,
+            finished_since_export: hasTimer && rawRem <= 0,
+            finish_epoch: hasTimer ? expTs + item.timer : null
+          };
+          for (let i = 0; i < cnt; i++) out.push({ ...base });
+        }
+        return out;
+      };
+      return {
+        tag: exportJson?.tag || apiJson?.tag || '',
+        export_ts: expTs,
+        now_sec: nowSec,
+        elapsed_sec: elapsed,
+        buildings: expand(exportJson?.buildings || []),
+        traps: expand(exportJson?.traps || []),
+        units: expand(exportJson?.units || []),
+        pets: expand(exportJson?.pets || []),
+        buildings2: expand(exportJson?.buildings2 || []),
+        helpers: (exportJson?.helpers || []).map(h => {
+          const cd = h.helper_cooldown || 0;
+          const rawRem = cd - elapsed;
+          return { ...h, raw_cd_rem: rawRem, ready_in_sec: Math.max(0, rawRem), ready_epoch: expTs + cd };
+        }),
+        manual: manualInputs || {},
+        api: apiJson || null
+      };
+    }
+
+    function matchItem(item, where = {}) {
+      if (!where) return true;
+      if (where.data !== undefined && item.data !== where.data) return false;
+      if (Array.isArray(where.data_in) && !where.data_in.includes(item.data)) return false;
+      if (where.gear_up !== undefined && Boolean(item.gear_up) !== Boolean(where.gear_up)) return false;
+      if (where.min_lvl !== undefined && (item.lvl ?? 0) < where.min_lvl) return false;
+      if (where.max_lvl !== undefined && (item.lvl ?? 0) > where.max_lvl) return false;
+      if (where.upgrading !== undefined && Boolean(item.upgrading) !== Boolean(where.upgrading)) return false;
+      if (where.idle && item.upgrading) return false;
+      return true;
+    }
+
+    function evaluateRulePack(pack, snap, nowSec = snap.now_sec) {
+      if (!pack || !pack.enabled) return [];
+      const scope = (pack.village_scope || '*').trim().toUpperCase();
+      if (scope !== '*' && scope !== (snap.tag || '').trim().toUpperCase()) return [];
+      if (pack.expires_at) {
+        const expEp = Math.floor(new Date(pack.expires_at).getTime() / 1000);
+        if (!Number.isNaN(expEp) && nowSec > expEp) {
+          return [{ pack_id: pack.pack_id, pack_title: pack.title, id: `${pack.pack_id}_expired`, type: 'meta', severity: 'info', status: 'expired', hide_when_pass: false, message: `Gói rule "${pack.title}" đã hết hạn.`, evidence: '' }];
+        }
+      }
+      const results = [];
+      for (const r of (pack.rules || [])) {
+        if (r.enabled === false) continue;
+        const p = r.params || {};
+        let status = 'pass', message = r.pass_message || '', evidence = '';
+        const tpl = (t, vars) => String(t || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+
+        if (r.type === 'entity_count') {
+          const actual = (snap[p.collection] || []).filter(it => matchItem(it, p.where)).length;
+          const exp = p.expected ?? 0;
+          const ok = p.op === '<=' ? actual <= exp : p.op === '==' ? actual === exp : p.op === '>' ? actual > exp : p.op === '<' ? actual < exp : actual >= exp;
+          status = ok ? 'pass' : 'alert';
+          message = tpl(ok ? (r.pass_message || r.message) : r.message, { actual, expected: exp });
+          evidence = `actual=${actual}, op=${p.op || '>='}, expected=${exp}`;
+        } else if (r.type === 'priority_mismatch') {
+          const col = snap[p.collection] || [];
+          const targets = col.filter(it => matchItem(it, p.target_where));
+          const distractors = col.filter(it => matchItem(it, p.distractor_where));
+          if (targets.length > 0 && distractors.length > 0) {
+            status = 'alert';
+            const f = a => a.map(it => `${resolveName(p.collection, it.data)} lv${it.lvl}${it.gear_up ? ' [gear_up]' : ''}`).join(', ');
+            message = tpl(r.message, { targets: f(targets), distractors: f(distractors) });
+            evidence = `targets=${targets.length}, distractors=${distractors.length}`;
+          } else { status = 'pass'; message = r.pass_message || 'Đúng thứ tự ưu tiên.'; }
+        } else if (r.type === 'timer_gap') {
+          const fin = (snap[p.finish_source?.collection] || []).filter(it => it.upgrading).sort((a, b) => a.finish_epoch - b.finish_epoch)[0];
+          const rItem = (snap[p.ready_source?.collection] || []).find(it => it.data === p.ready_source?.data);
+          if (!fin || !rItem) { status = 'skipped'; message = 'Không đủ timer/Helper đang chạy.'; }
+          else {
+            const gap = rItem.ready_epoch - fin.finish_epoch;
+            if (gap >= (p.min_gap_seconds ?? 0) && rItem.ready_in_sec > 0) {
+              status = 'alert';
+              message = tpl(r.message, {
+                gap_hhmm: fmtHM(gap),
+                finish_name: resolveName(p.finish_source.collection, fin.data),
+                finish_time: fmtEtaLabel(fin.finish_epoch, nowSec, 'compact'),
+                ready_time: fmtEtaLabel(rItem.ready_epoch, nowSec, 'compact')
+              });
+              evidence = `gap=${Math.round(gap / 60)}p`;
+            } else { status = 'pass'; message = r.pass_message || 'Không lệch giờ.'; }
+          }
+        } else if (r.type === 'helper_ready') {
+          const h = snap.helpers.find(x => x.data === p.helper_data);
+          if (!h) { status = 'skipped'; message = `Không thấy Helper #${p.helper_data}`; }
+          else if (h.ready_in_sec <= 0) { status = 'alert'; message = r.message; evidence = `${resolveName('helpers', h.data)} lv${h.lvl}: sẵn sàng`; }
+          else { status = 'pass'; message = r.pass_message || `Còn ${fmtHM(h.ready_in_sec)}.`; }
+        } else if (r.type === 'deadline_check') {
+          const dl = snap.manual?.event_deadline;
+          if (!dl) { status = 'skipped'; message = 'Chưa đặt hạn chót sự kiện.'; }
+          else {
+            const rem = Math.floor(new Date(dl).getTime() / 1000) - nowSec;
+            const maxT = [...snap.buildings, ...snap.units, ...snap.pets].filter(x => x.upgrading).reduce((m, x) => Math.max(m, x.rem_sec), 0);
+            if (rem <= maxT + (p.min_buffer_seconds ?? 43200)) {
+              status = 'alert'; message = tpl(r.message, { remaining_hhmm: rem > 0 ? fmtCompactDur(rem) : 'Đã quá hạn' });
+              evidence = `deadline_rem=${Math.round(rem / 3600)}h`;
+            } else { status = 'pass'; message = r.pass_message || 'Nằm trong hạn.'; }
+          }
+        }
+        results.push({ pack_id: pack.pack_id, pack_title: pack.title, id: r.id, type: r.type, severity: r.severity || 'medium', status, hide_when_pass: r.hide_when_pass !== false, message, evidence });
+      }
+      return results;
+    }
+
+    // =========================================================================
+    // 4. STATE & LOCALSTORAGE (TƯƠNG THÍCH TỰ ĐỘNG VỚI v0.1)
+    // =========================================================================
+    const STORAGE_KEY_V011 = 'my_laziness_v011_state';
+    const STORAGE_KEY_V01 = 'my_laziness_v01_state';
+
+    let state = {
+      villages: [], activeId: null, rulePacks: [],
+      activeTab: 'overview',
+      tzMode: 'Asia/Ho_Chi_Minh', // 'Asia/Ho_Chi_Minh' hoặc 'local'
+      etaFormat: 'compact', // 'compact' hoặc 'detail'
+      ganttZoomHours: 48, ganttShowBB: true,
+      showPassedRules: false, showSuppressHints: false,
+      bldgSearch: '', bldgFilter: 'all', eqFilter: 'owned',
+      calcInput: '2d 4h 30m', calcStartMode: 'now', calcApplyBoost: true,
+      aiOpts: { includeBB: false, includeHeroes: false, includePassedRules: false },
+      sharedPayload: null
+    };
+
+    function getActiveVillage() { return state.villages.find(v => v.id === state.activeId) || state.villages[0] || null; }
+    function getTz() { return state.tzMode === 'local' ? Intl.DateTimeFormat().resolvedOptions().timeZone : 'Asia/Ho_Chi_Minh'; }
+    function getNowSec() { return Math.floor(Date.now() / 1000); }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_V011, JSON.stringify({
+          villages: state.villages, activeId: state.activeId, rulePacks: state.rulePacks,
+          tzMode: state.tzMode, etaFormat: state.etaFormat
+        }));
+      } catch (e) { toast('Không lưu được localStorage: ' + e.message, 'err'); }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_V011) || localStorage.getItem(STORAGE_KEY_V01);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.villages) && p.villages.length) {
+            state.villages = p.villages.map(v => ({
+              ...v,
+              manual: { ...DEFAULT_MANUAL, ...(v.manual || {}), time_boost_pct: v.manual?.time_boost_pct ?? v.manual?.boost_pct ?? 0 }
+            }));
+            state.activeId = p.activeId || p.villages[0].id;
+            state.rulePacks = Array.isArray(p.rulePacks) ? p.rulePacks : [JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))];
+            if (p.tzMode) state.tzMode = p.tzMode;
+            if (p.etaFormat) state.etaFormat = p.etaFormat;
+            return;
+          }
+        }
+      } catch (e) { console.warn('Load fallback:', e); }
+
+      state.villages = [{
+        id: 'v_default_l2rpglu2u', tag: PRELOADED_API_JSON.tag, alias: PRELOADED_API_JSON.name,
+        api: PRELOADED_API_JSON, exp: PRELOADED_EXPORT_JSON,
+        manual: { ...DEFAULT_MANUAL }, aiEnabled: false
+      }];
+      state.activeId = state.villages[0].id;
+      state.rulePacks = [JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))];
+      saveState();
+    }
+
+    // =========================================================================
+    // 5. DUAL TIMER & ETA ENGINE (TRỌNG TÂM v0.1.1)
+    // =========================================================================
+    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function fmtNum(n) { return Number(n || 0).toLocaleString('vi-VN'); }
+    function pad2(x) { return String(Math.floor(x)).padStart(2, '0'); }
+
+    function fmtCountdown(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return d > 0 ? `Còn ${d}n ${pad2(h)}:${pad2(m)}:${pad2(r)}` : `Còn ${pad2(h)}:${pad2(m)}:${pad2(r)}`;
+    }
+    function fmtAgo(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      if (s < 60) return `vừa xong`;
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      if (d > 0) return `~${d}n ${h}g trước`;
+      if (h > 0) return `~${h}g ${m}p trước`;
+      return `~${m}p trước`;
+    }
+    function fmtHM(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${Math.floor(s / 3600)}g${pad2((s % 3600) / 60)}p`;
+    }
+    function fmtCompactDur(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      return d > 0 ? `${d}n ${h}g${pad2(m)}p` : `${h}g${pad2(m)}p`;
+    }
+
+    function getDatePartsInTz(epoch, tz) {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hour12: false
+      }).formatToParts(new Date(epoch * 1000));
+      const map = {}; parts.forEach(p => { map[p.type] = p.value; });
+      return map;
+    }
+
+    const WD_VI = { Sun: 'CN', Mon: 'T2', Tue: 'T3', Wed: 'T4', Thu: 'T5', Fri: 'T6', Sat: 'T7' };
+
+    function fmtEtaLabel(targetEpoch, nowSec = getNowSec(), mode = state.etaFormat) {
+      if (!targetEpoch) return '--';
+      const tz = getTz();
+      const t = getDatePartsInTz(targetEpoch, tz);
+      const n = getDatePartsInTz(nowSec, tz);
+      if (mode === 'detail') {
+        return `${t.hour}:${t.minute}:${t.second} · ${t.day}/${t.month}/${t.year}`;
+      }
+      const tDayKey = `${t.year}-${t.month}-${t.day}`;
+      const nDayKey = `${n.year}-${n.month}-${n.day}`;
+      const tom = getDatePartsInTz(nowSec + 86400, tz);
+      const tomDayKey = `${tom.year}-${tom.month}-${tom.day}`;
+      let dayLabel = `${WD_VI[t.weekday] || t.weekday} (${t.day}/${t.month})`;
+      if (tDayKey === nDayKey) dayLabel = `Hôm nay (${t.day}/${t.month})`;
+      else if (tDayKey === tomDayKey) dayLabel = `Ngày mai (${t.day}/${t.month})`;
+      return `${t.hour}:${t.minute} · ${dayLabel}`;
+    }
+
+    function isInSleepWindow(epoch, sleepStart = '23:30', sleepEnd = '07:00') {
+      if (!epoch || !sleepStart || !sleepEnd) return false;
+      const p = getDatePartsInTz(epoch, getTz());
+      const curMin = Number(p.hour) * 60 + Number(p.minute);
+      const [sh, sm] = sleepStart.split(':').map(Number);
+      const [eh, em] = sleepEnd.split(':').map(Number);
+      const sMin = sh * 60 + (sm || 0), eMin = eh * 60 + (em || 0);
+      return sMin <= eMin ? (curMin >= sMin && curMin < eMin) : (curMin >= sMin || curMin < eMin);
+    }
+
+    // Ước tính rút sớm với Helper lặp (ví dụ Apprentice lv3 ≈ 3h/chu kỳ 24h)
+    function estimateHelperFinishEpoch(item, helper, nowSec) {
+      if (!item || !item.upgrading || !item.helper_recurrent || !helper) return null;
+      const hoursSavedPerCycle = Math.max(1, helper.lvl || 1);
+      const saveSecPerCycle = hoursSavedPerCycle * 3600;
+      const firstReady = Math.max(nowSec, helper.ready_epoch || nowSec);
+      let fin = item.finish_epoch;
+      let cycles = 0;
+      let t = firstReady;
+      while (t < fin && cycles < 15) {
+        fin -= saveSecPerCycle;
+        cycles++;
+        t += 86400;
+      }
+      if (cycles === 0) return null;
+      return { estEpoch: Math.max(nowSec, fin), cycles, hoursSaved: cycles * hoursSavedPerCycle, helperName: resolveName('helpers', helper.data) };
+    }
+
+    // Render cặp Dual Timer (Countdown + ETA + Helper est + Rơi giờ ngủ)
+    function renderDualTimerHtml(item, snap, opts = {}) {
+      const nowSec = snap.now_sec;
+      const m = snap.manual || DEFAULT_MANUAL;
+      const finishEp = opts.overrideEpoch ?? item.finish_epoch;
+      const rawRem = finishEp - nowSec;
+      const pct = opts.totalSec > 0 ? Math.min(100, Math.max(0, ((opts.totalSec - Math.max(0, rawRem)) / opts.totalSec) * 100)) : null;
+
+      if (rawRem <= 0) {
+        return `<div class="dual-timer"><span class="dt-done" data-endts="${finishEp}" data-mode="done">✓ Đã xong (${fmtAgo(-rawRem)})</span><span class="dim mono" style="font-size:10.5px;">Mốc: ${fmtEtaLabel(finishEp, nowSec)}</span></div>`;
+      }
+      const inSleep = isInSleepWindow(finishEp, m.sleep_start, m.sleep_end);
+      const helper = opts.helper || (item.helper_recurrent ? snap.helpers.find(h => h.data === (opts.helperId || 93000000)) : null);
+      const est = (!opts.hideHelperEst && helper) ? estimateHelperFinishEpoch(item, helper, nowSec) : null;
+
+      return `
+        <div class="dual-timer">
+          <div class="dual-row">
+            <span class="dt-cd" data-endts="${finishEp}" data-mode="cd">${fmtCountdown(rawRem)}</span>
+            <span class="dt-eta" data-etats="${finishEp}">Xong ${fmtEtaLabel(finishEp, nowSec)}</span>
+            ${inSleep ? `<span class="badge b-amber" style="font-size:9.5px;padding:1px 6px;">🌙 Rơi giờ ngủ</span>` : ''}
+          </div>
+          ${est ? `<div class="dt-helper-est">Có Helper lặp: ~<span data-etats="${est.estEpoch}">${fmtEtaLabel(est.estEpoch, nowSec)}</span> (ước tính rút sớm ~${est.hoursSaved}g)</div>` : ''}
+          ${pct !== null ? `<div class="pbar" style="margin-top:3px;"><div class="pbar-fill" style="width:${pct}%;background:var(--cyan);"></div></div>` : ''}
+        </div>`;
+    }
+
+    function computeSleepIntervals(startEp, endEp, sleepStart, sleepEnd) {
+      const out = []; let inS = false, sStart = 0;
+      for (let t = startEp; t <= endEp; t += 1800) {
+        const s = isInSleepWindow(t, sleepStart, sleepEnd);
+        if (s && !inS) { inS = true; sStart = t; }
+        else if (!s && inS) { inS = false; out.push([sStart, t]); }
+      }
+      if (inS) out.push([sStart, endEp]);
+      return out;
+    }
+
+    // Parse "2d 4h 30m" / "1n 5g 20p"
+    function parseDurationStr(str) {
+      const s = String(str || '').toLowerCase();
+      let sec = 0;
+      const d = s.match(/(\d+(?:\.\d+)?)\s*(d|n|day|ngày)/); if (d) sec += Number(d[1]) * 86400;
+      const h = s.match(/(\d+(?:\.\d+)?)\s*(h|g|hr|giờ)/); if (h) sec += Number(h[1]) * 3600;
+      const m = s.match(/(\d+(?:\.\d+)?)\s*(m|p|min|phút)/); if (m) sec += Number(m[1]) * 60;
+      if (!sec && /^\d+$/.test(s.trim())) sec = Number(s.trim()) * 60;
+      return Math.max(0, Math.round(sec));
+    }
+
+    // UI Helpers
+    function toast(msg, type = 'ok') {
+      const w = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`; el.textContent = msg; w.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3000);
+    }
+    function copyText(text, okMsg = 'Đã copy vào clipboard!') {
+      try {
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+        else fallbackCopy(text, okMsg);
+      } catch { fallbackCopy(text, okMsg); }
+    }
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast(okMsg);
+    }
+    function downloadFile(name, content) {
+      const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+      const u = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(u);
+      toast(`Đã tải xuống ${name}`);
+    }
+    function openModal(html) { document.getElementById('generic-modal-body').innerHTML = html; document.getElementById('generic-modal').classList.add('open'); }
+    function closeModal() { document.getElementById('generic-modal').classList.remove('open'); }
+
+    // =========================================================================
+    // 6. AI BRIDGE
+    // =========================================================================
+    function buildCompactAiPacket(v, snap, ruleResults) {
+      const nowSec = snap.now_sec;
+      const m = v.manual || DEFAULT_MANUAL;
+      const th = v.api?.townHallLevel ?? '?';
+      const lines = [];
+      lines.push(`village: "${v.tag} (${v.alias}) | TH${th} | snapshot: ${fmtEtaLabel(snap.export_ts, nowSec, 'detail')} -> now: ${fmtEtaLabel(nowSec, nowSec, 'detail')}"`);
+      lines.push(`manual: boost=${m.time_boost_pct||0}%, sleep=${m.sleep_start}-${m.sleep_end}, tz=${getTz()}, deadline=${m.event_deadline||'none'}`);
+      if (m.inventory_note) lines.push(`inventory: "${m.inventory_note.replace(/\n/g,' ')}"`);
+
+      const pushT = (prefix, nm, it, helperId) => {
+        if (it.finished_since_export) {
+          lines.push(`  - ${prefix}${nm} ${it.lvl}->${it.lvl+1}: DA XONG (${fmtAgo(nowSec - it.finish_epoch)}, moc ${fmtEtaLabel(it.finish_epoch, nowSec, 'compact')})`);
+        } else {
+          const sl = isInSleepWindow(it.finish_epoch, m.sleep_start, m.sleep_end) ? ' [falls_in_sleep_window]' : '';
+          const hEst = it.helper_recurrent ? estimateHelperFinishEpoch(it, snap.helpers.find(h => h.data === helperId), nowSec) : null;
+          const estStr = hEst ? ` | helper_est: ~${fmtEtaLabel(hEst.estEpoch, nowSec, 'compact')}` : '';
+          lines.push(`  - ${prefix}${nm} ${it.lvl}->${it.lvl+1}: ${fmtCountdown(it.rem_sec)} | ETA ${fmtEtaLabel(it.finish_epoch, nowSec, 'compact')}${sl}${estStr}`);
+        }
+      };
+
+      lines.push(`\nactive_timers:`);
+      snap.buildings.filter(b => b.has_timer).forEach(b => pushT('', resolveName('buildings', b.data), b, 93000000));
+      snap.units.filter(u => u.has_timer).forEach(u => pushT('Lab - ', resolveName('units', u.data), u, 93000001));
+      snap.pets.filter(p => p.has_timer).forEach(p => pushT('Pet - ', resolveName('pets', p.data), p, null));
+      if (state.aiOpts.includeBB) snap.buildings2.filter(b => b.has_timer).forEach(b => pushT('BB - ', resolveName('buildings2', b.data), b, null));
+
+      lines.push(`\nhelpers:`);
+      snap.helpers.forEach(h => {
+        const s = h.ready_in_sec > 0 ? `${fmtCountdown(h.ready_in_sec)} | ETA ${fmtEtaLabel(h.ready_epoch, nowSec, 'compact')}` : 'SAN SANG';
+        lines.push(`  - ${resolveName('helpers', h.data)} lv${h.lvl}: ${s}`);
+      });
+
+      const alerts = ruleResults.filter(r => r.status === 'alert' || r.status === 'expired');
+      lines.push(`\ntriggered_rules (${alerts.length}):`);
+      alerts.forEach(r => lines.push(`  - [${r.severity.toUpperCase()}] ${r.id}: ${r.message}`));
+
+      if (state.aiOpts.includeHeroes && v.api) {
+        lines.push(`\nheroes_home:`);
+        (v.api.heroes || []).filter(h => h.village === 'home').forEach(h => lines.push(`  - ${h.name} ${h.level}/${h.maxLevel}`));
+      }
+      if (state.aiOpts.includeBB && v.api) {
+        const ctRaw = v.exp?.boosts?.clocktower_cooldown || 0;
+        const ctEnd = snap.export_ts + ctRaw;
+        lines.push(`\nbuilder_base: BH${v.api.builderHallLevel}, clocktower=${ctEnd>nowSec?fmtCountdown(ctEnd-nowSec):'SAN SANG'}`);
+      }
+      return lines.join('\n');
+    }
+
+    function buildAiJsonV1(v, snap, ruleResults) {
+      return {
+        schema: 'coc-ai-context/v1',
+        timezone: getTz(),
+        generated_at: new Date().toISOString(),
+        village: { tag: v.tag, alias: v.alias, th: v.api?.townHallLevel ?? null, bh: v.api?.builderHallLevel ?? null },
+        manual_inputs: v.manual,
+        triggered_rules: ruleResults.filter(r => r.status === 'alert'),
+        active_timers: [...snap.buildings, ...snap.units, ...snap.pets]
+          .filter(x => x.has_timer)
+          .map(x => ({ data: x.data, lvl: x.lvl, rem_sec: x.rem_sec, eta_label: fmtEtaLabel(x.finish_epoch, snap.now_sec, 'compact'), finished: x.finished_since_export, falls_in_sleep_window: isInSleepWindow(x.finish_epoch, v.manual.sleep_start, v.manual.sleep_end) }))
+      };
+    }
+
+    function syncAiBridge() {
+      const v = getActiveVillage();
+      const pill = document.getElementById('header-ai-pill');
+      const domEl = document.getElementById('ai-village-context');
+      if (v && v.aiEnabled) {
+        const nowSec = getNowSec();
+        const snap = normalizeSnapshot(v.exp, v.api, v.manual, nowSec);
+        const rules = state.rulePacks.flatMap(p => evaluateRulePack(p, snap, nowSec));
+        const ctx = buildAiJsonV1(v, snap, rules);
+        window.__COC_AI_CONTEXT__ = ctx;
+        domEl.textContent = JSON.stringify(ctx);
+        pill.className = 'btn btn-emerald';
+        pill.innerHTML = `<span class="dot" style="background:var(--emerald)"></span>AI: ĐANG MỞ`;
+      } else {
+        window.__COC_AI_CONTEXT__ = null;
+        domEl.textContent = '';
+        pill.className = 'btn btn-rose';
+        pill.innerHTML = `<span class="dot" style="background:var(--rose)"></span>AI: ĐÃ KHÓA`;
+      }
+    }
+
+    // =========================================================================
+    // 7. RENDERERS
+    // =========================================================================
+    function renderAll() {
+      const sel = document.getElementById('header-village-select');
+      sel.innerHTML = state.villages.map(v => `<option value="${v.id}" ${v.id===state.activeId?'selected':''}>${esc(v.alias||v.tag)} (${esc(v.tag)} · TH${v.api?.townHallLevel??'?'})</option>`).join('');
+      document.getElementById('header-tz-btn').textContent = state.tzMode === 'local' ? '🌐 Giờ máy' : '🌐 UTC+7';
+      document.getElementById('header-fmt-btn').textContent = state.etaFormat === 'detail' ? 'ETA: Chi tiết' : 'ETA: Gọn';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+      syncAiBridge();
+      renderMain();
+    }
+    function switchTab(t) { state.activeTab = t; document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); renderMain(); }
+    function selectVillage(id) { state.activeId = id; saveState(); renderAll(); }
+    function toggleTimezone() { state.tzMode = state.tzMode === 'local' ? 'Asia/Ho_Chi_Minh' : 'local'; saveState(); renderAll(); }
+    function toggleEtaFormat() { state.etaFormat = state.etaFormat === 'compact' ? 'detail' : 'compact'; saveState(); renderAll(); }
+
+    function renderMain() {
+      const v = getActiveVillage();
+      const el = document.getElementById('app-main');
+      if (!v) return;
+      const nowSec = getNowSec();
+      const snap = normalizeSnapshot(v.exp, v.api, v.manual, nowSec);
+      const ruleResults = state.rulePacks.flatMap(p => evaluateRulePack(p, snap, nowSec));
+      if (state.activeTab === 'overview') el.innerHTML = renderTabOverview(v, snap, ruleResults);
+      else if (state.activeTab === 'rules') el.innerHTML = renderTabRules(v, snap, ruleResults);
+      else if (state.activeTab === 'buildings') el.innerHTML = renderTabBuildings(v, snap);
+      else if (state.activeTab === 'heroes') el.innerHTML = renderTabHeroes(v);
+      else if (state.activeTab === 'army') el.innerHTML = renderTabArmy(v, snap);
+      else if (state.activeTab === 'builder') el.innerHTML = renderTabBuilder(v, snap);
+      else if (state.activeTab === 'ai') el.innerHTML = renderTabAi(v, snap, ruleResults);
+    }
+
+    // ---------- TAB 1: TỔNG QUAN & TIMELINE ----------
+    function renderTabOverview(v, snap, ruleResults) {
+      const nowSec = snap.now_sec;
+      const m = v.manual || DEFAULT_MANUAL;
+      const allHomeTimers = [
+        ...snap.buildings.filter(b => b.has_timer).map(b => ({ label: resolveName('buildings', b.data), sub: `Lv.${b.lvl}→${b.lvl+1}`, item: b, badge: 'Thợ', hId: 93000000 })),
+        ...snap.units.filter(u => u.has_timer).map(u => ({ label: `Lab: ${resolveName('units', u.data)}`, sub: `Lv.${u.lvl}→${u.lvl+1}`, item: u, badge: 'Lab', hId: 93000001 })),
+        ...snap.pets.filter(p => p.has_timer).map(p => ({ label: `Pet: ${resolveName('pets', p.data)}`, sub: `Lv.${p.lvl}→${p.lvl+1}`, item: p, badge: 'Pet', hId: null }))
+      ];
+      const finishedHome = allHomeTimers.filter(t => t.item.finished_since_export);
+      const runningHome = allHomeTimers.filter(t => t.item.upgrading).sort((a, b) => a.item.finish_epoch - b.item.finish_epoch);
+      const soonest = runningHome[0] || null;
+      const next24h = runningHome.filter(t => t.item.rem_sec <= 86400);
+      const farthest = runningHome[runningHome.length - 1] || null;
+      const farEst = farthest?.item.helper_recurrent ? estimateHelperFinishEpoch(farthest.item, snap.helpers.find(h => h.data === farthest.hId), nowSec) : null;
+
+      const readyHelpers = snap.helpers.filter(h => h.ready_in_sec <= 0);
+      const nextHelper = snap.helpers.filter(h => h.ready_in_sec > 0).sort((a, b) => a.ready_epoch - b.ready_epoch)[0];
+
+      // Máy tính nhanh giờ xong
+      const calcSecRaw = parseDurationStr(state.calcInput);
+      const boostFactor = state.calcApplyBoost ? Math.max(0.2, 1 - (m.time_boost_pct || 0) / 100) : 1;
+      const calcSecEff = Math.round(calcSecRaw * boostFactor);
+      const calcBaseEp = (state.calcStartMode === 'next_free' && soonest) ? soonest.item.finish_epoch : nowSec;
+      const calcEndEp = calcBaseEp + calcSecEff;
+      const calcSleep = calcSecEff > 0 && isInSleepWindow(calcEndEp, m.sleep_start, m.sleep_end);
+
+      // Gantt
+      const zoomSec = state.ganttZoomHours * 3600;
+      const startEp = nowSec - Math.min(3600, Math.round(zoomSec * 0.06));
+      const endEp = startEp + zoomSec;
+      const pct = ep => Math.max(0, Math.min(100, ((ep - startEp) / zoomSec) * 100));
+      const nowPct = pct(nowSec);
+      const sleepIntervals = computeSleepIntervals(startEp, endEp, m.sleep_start, m.sleep_end);
+      const tickStep = state.ganttZoomHours <= 24 ? 4 * 3600 : state.ganttZoomHours <= 48 ? 6 * 3600 : 12 * 3600;
+      const ticks = [];
+      for (let t = Math.ceil(startEp / tickStep) * tickStep; t <= endEp; t += tickStep) ticks.push(`<div class="gantt-tick mono" style="left:${pct(t)}%">${fmtEtaLabel(t, nowSec, 'compact').replace('Hôm nay ','').replace('Ngày mai ','NM ')}</div>`);
+      const sleepHtml = sleepIntervals.map(([a, b]) => `<div class="gantt-sleep" style="left:${pct(a)}%;width:${Math.max(0.4, pct(b) - pct(a))}%" title="Giờ ngủ: ${m.sleep_start}–${m.sleep_end}"></div>`).join('');
+
+      const bbTimers = snap.buildings2.filter(b => b.has_timer).map(b => ({ label: resolveName('buildings2', b.data), sub: `BB Lv.${b.lvl}→${b.lvl+1}`, item: b, badge: 'BB', hId: null }));
+      const ganttLanes = state.ganttShowBB ? [...allHomeTimers, ...bbTimers] : allHomeTimers;
+
+      const alerts = ruleResults.filter(r => r.status === 'alert' || r.status === 'expired');
+      const visibleRules = ruleResults.filter(r => (r.status === 'pass' || r.status === 'skipped') ? state.showPassedRules : true);
+
+      return `
+        <div class="stack">
+          <!-- Strip Nhìn 1 giây -->
+          <div class="grid-kpi">
+            <div class="kpi">
+              <span class="kpi-label">⚡ Sẵn sàng / Xong gần nhất</span>
+              ${finishedHome.length
+                ? `<span class="kpi-val" style="color:var(--emerald);">✓ ${finishedHome.length} đã xong!</span><span class="kpi-meta">${esc(finishedHome.map(x=>x.label).join(', '))}</span>`
+                : soonest
+                  ? `<span class="kpi-val">${esc(soonest.label)}</span><div class="kpi-meta">${renderDualTimerHtml(soonest.item, snap, { hideHelperEst: true })}</div>`
+                  : `<span class="kpi-val muted">Tất cả rảnh</span>`}
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">📅 Kế tiếp trong 24h</span>
+              <span class="kpi-val" style="color:var(--cyan);">${next24h.length} nâng cấp</span>
+              <span class="kpi-meta">${soonest ? `Gần nhất: ${fmtEtaLabel(soonest.item.finish_epoch, nowSec, 'compact')}` : 'Không có lịch trong 24h'}</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">🤝 Helper sẵn sàng / hồi sớm nhất</span>
+              <span class="kpi-val" style="color:${readyHelpers.length?'var(--emerald)':'var(--amber)'};">${readyHelpers.length ? readyHelpers.map(h=>resolveName('helpers',h.data)).join(', ') : (nextHelper ? resolveName('helpers', nextHelper.data) : '--')}</span>
+              <span class="kpi-meta">${nextHelper ? `<span data-endts="${nextHelper.ready_epoch}" data-mode="cd">${fmtCountdown(nextHelper.ready_in_sec)}</span> · ${fmtEtaLabel(nextHelper.ready_epoch, nowSec, 'compact')}` : 'Tất cả đã sẵn sàng'}</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">🏁 Toàn bộ luồng xong lúc</span>
+              <span class="kpi-val mono" style="font-size:14px;">${farthest ? fmtEtaLabel(farthest.item.finish_epoch, nowSec, 'compact') : '--'}</span>
+              <span class="kpi-meta">${farthest ? `<span data-endts="${farthest.item.finish_epoch}" data-mode="cd">${fmtCountdown(farthest.item.rem_sec)}</span> (${esc(farthest.label)})${farEst ? `<br/><span style="color:var(--violet);">Helper: ~${fmtEtaLabel(farEst.estEpoch, nowSec, 'compact')}</span>`:''}` : 'Trống'}</span>
+            </div>
+          </div>
+
+          <!-- Widget Tính nhanh giờ xong -->
+          <section class="card" style="padding:11px 14px;">
+            <details>
+              <summary>🧮 Tính nhanh giờ xong (nhập thời lượng → xem ngay ETA &amp; cảnh báo giờ ngủ)</summary>
+              <div style="margin-top:12px;" class="grid-4">
+                <div class="field"><label>Thời lượng (vd: 2d 4h 30m)</label><input class="input mono" value="${esc(state.calcInput)}" oninput="state.calcInput=this.value;renderMain();" placeholder="vd: 1d 6h 15m" /></div>
+                <div class="field"><label>Bắt đầu từ</label>
+                  <select class="select" onchange="state.calcStartMode=this.value;renderMain();">
+                    <option value="now" ${state.calcStartMode==='now'?'selected':''}>Bây giờ</option>
+                    <option value="next_free" ${state.calcStartMode==='next_free'?'selected':''}>Khi thợ rảnh kế tiếp ${soonest?`(${esc(soonest.label)})`:''}</option>
+                  </select>
+                </div>
+                <div class="field" style="display:flex;align-items:flex-end;">
+                  <label class="switch" style="margin-bottom:7px;"><input type="checkbox" ${state.calcApplyBoost?'checked':''} onchange="state.calcApplyBoost=this.checked;renderMain();" /><span>Áp dụng giảm ${m.time_boost_pct||0}% (Manual)</span></label>
+                </div>
+                <div style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);">
+                  <div class="dt-cd">${calcSecEff > 0 ? fmtCountdown(calcSecEff) : 'Nhập thời lượng'}</div>
+                  <div class="mono" style="font-size:12px;margin-top:2px;">Xong: <strong>${calcSecEff > 0 ? fmtEtaLabel(calcEndEp, nowSec) : '--'}</strong> ${calcSleep ? '<span class="badge b-amber">🌙 Rơi giờ ngủ</span>' : ''}</div>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Timeline Gantt -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">📅 Timeline Gantt trực quan</h2>
+                <p class="card-sub">Vạch đỏ = BÂY GIỜ · Đứt nét vàng = Helper hồi chiêu · Nền sọc tím = Giờ ngủ (${esc(m.sleep_start)}–${esc(m.sleep_end)})</p>
+              </div>
+              <div class="flex-row">
+                <div class="pill-group">
+                  ${[24, 48, 72].map(h => `<button class="pill ${state.ganttZoomHours===h?'active':''}" onclick="state.ganttZoomHours=${h};renderMain();">${h}h</button>`).join('')}
+                </div>
+                <label class="switch"><input type="checkbox" ${state.ganttShowBB?'checked':''} onchange="state.ganttShowBB=this.checked;renderMain();" /><span>Hiện BB</span></label>
+              </div>
+            </div>
+            <div class="gantt-wrap"><div class="gantt-inner">
+              <div class="gantt-axis"><div class="gantt-axis-label">Hàng đợi (${ganttLanes.length})</div><div class="gantt-axis-track">${ticks.join('')}</div></div>
+              ${ganttLanes.map(ln => {
+                const it = ln.item;
+                const helper = ln.hId ? snap.helpers.find(h => h.data === ln.hId) : null;
+                const inSleep = it.upgrading && isInSleepWindow(it.finish_epoch, m.sleep_start, m.sleep_end);
+                const hLine = (helper && helper.ready_in_sec > 0 && helper.ready_epoch <= endEp) ? `<div class="gantt-helper-line" style="left:${pct(helper.ready_epoch)}%" title="${esc(resolveName('helpers', helper.data))} hồi lúc ${fmtEtaLabel(helper.ready_epoch, nowSec)}"></div>` : '';
+                const barLeft = it.upgrading ? nowPct : Math.max(0, nowPct - 18);
+                const barW = it.upgrading ? Math.max(6, pct(it.finish_epoch) - nowPct) : 18;
+                const barBg = it.upgrading ? (ln.badge==='Lab'?'rgba(167,139,250,0.28)':ln.badge==='Pet'?'rgba(245,158,11,0.25)':ln.badge==='BB'?'rgba(148,163,184,0.25)':'rgba(56,189,248,0.26)') : 'rgba(16,185,129,0.28)';
+                const barBd = it.upgrading ? (ln.badge==='Lab'?'var(--violet)':ln.badge==='Pet'?'var(--amber)':ln.badge==='BB'?'#94a3b8':'var(--cyan)') : 'var(--emerald)';
+                return `<div class="gantt-row">
+                  <div class="gantt-label">
+                    <div class="flex-row" style="gap:5px;flex-wrap:nowrap;"><span class="badge b-slate" style="font-size:9.5px;padding:1px 5px;">${ln.badge}</span><span class="strong" style="font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ln.label)}</span></div>
+                    <div class="dim mono" style="font-size:10.5px;">${esc(ln.sub)}${it.helper_recurrent?' · 🔁':''}</div>
+                  </div>
+                  <div class="gantt-track">${sleepHtml}<div class="gantt-now-line" style="left:${nowPct}%"></div>${hLine}
+                    <div class="gantt-bar mono" style="left:${barLeft}%;width:${barW}%;background:${barBg};border-color:${barBd};" title="${fmtEtaLabel(it.finish_epoch, nowSec, 'detail')}">
+                      ${it.upgrading ? `<span data-endts="${it.finish_epoch}" data-mode="cd">${fmtCountdown(it.rem_sec)}</span> → ${fmtEtaLabel(it.finish_epoch, nowSec, 'compact')}${inSleep?' 🌙':''}` : `✓ Đã xong (${fmtAgo(nowSec - it.finish_epoch)})`}
+                    </div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div></div>
+          </section>
+
+          <!-- Active Timers Cards (Dual Timer) -->
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">⏱ Tất cả bộ đếm đang theo dõi (Đếm ngược + ETA)</h2>
+            <div class="grid-2">
+              ${[...allHomeTimers, ...bbTimers].map(t => `
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid ${t.item.finished_since_export?'rgba(16,185,129,0.45)':'var(--border)'};display:flex;flex-direction:column;gap:6px;">
+                  <div class="flex-row justify-between"><span class="strong">${esc(t.label)} <span class="muted mono" style="font-size:11.5px;">${esc(t.sub)}</span></span><span class="badge b-slate">${t.badge}</span></div>
+                  ${renderDualTimerHtml(t.item, snap, { helperId: t.hId, totalSec: t.item.total_timer_sec })}
+                </div>`).join('')}
+            </div>
+          </section>
+
+          <!-- Helpers & Clock Tower -->
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">🤝 Helpers &amp; Clock Tower</h2>
+            <div class="grid-4">
+              ${snap.helpers.map(h => `
+                <div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:5px;">
+                  <div class="flex-row justify-between"><span class="strong" style="font-size:12.5px;">${esc(resolveName('helpers', h.data))}</span><span class="dim mono" style="font-size:10.5px;">Lv.${h.lvl}</span></div>
+                  ${h.ready_in_sec > 0 ? renderDualTimerHtml({ finish_epoch: h.ready_epoch, upgrading: true }, snap, { overrideEpoch: h.ready_epoch, hideHelperEst: true }) : `<span class="badge b-emerald" style="align-self:flex-start;">✓ Sẵn sàng ngay</span>`}
+                </div>`).join('')}
+              ${(() => {
+                const ctRaw = v.exp?.boosts?.clocktower_cooldown || 0;
+                const ctEnd = snap.export_ts + ctRaw;
+                return `<div style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:5px;">
+                  <div class="flex-row justify-between"><span class="strong" style="font-size:12.5px;">Clock Tower</span><span class="dim" style="font-size:10.5px;">BB</span></div>
+                  ${ctEnd > nowSec ? renderDualTimerHtml({ finish_epoch: ctEnd, upgrading: true }, snap, { overrideEpoch: ctEnd, hideHelperEst: true }) : `<span class="badge b-emerald" style="align-self:flex-start;">✓ Sẵn sàng</span>`}
+                </div>`;
+              })()}
+            </div>
+          </section>
+
+          <!-- Rule Engine Alerts -->
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">🚨 Cảnh báo từ Plan Rules <span class="badge ${alerts.length?'b-amber':'b-emerald'}">${alerts.length} mở</span></h2>
+              <div class="flex-row">
+                <label class="switch"><input type="checkbox" ${state.showPassedRules?'checked':''} onchange="state.showPassedRules=this.checked;renderMain();" /><span>Hiện đã đạt</span></label>
+                <button class="btn btn-sm btn-cyan" onclick="switchTab('rules')">Quản lý Rules</button>
+              </div>
+            </div>
+            <div class="stack" style="gap:8px;">
+              ${visibleRules.map(r => `<div class="alert-item ${r.status==='pass'?'alert-pass':'alert-'+(r.severity||'medium')}">
+                <div class="flex-row justify-between"><div class="flex-row" style="gap:6px;"><span class="badge ${r.status==='pass'?'b-emerald':r.severity==='critical'?'b-rose':r.severity==='high'?'b-amber':'b-cyan'}">${r.status==='pass'?'ĐẠT':r.severity.toUpperCase()}</span><code class="mono strong" style="font-size:11.5px;">${esc(r.id)}</code></div><span class="dim" style="font-size:11px;">${esc(r.pack_title)}</span></div>
+                <div style="font-size:12.5px;">${esc(r.message)}</div>
+                ${r.evidence ? `<div class="mono dim" style="font-size:10.5px;">Bằng chứng: ${esc(r.evidence)}</div>` : ''}
+              </div>`).join('') || `<div class="muted">Không có cảnh báo đang mở.</div>`}
+            </div>
+          </section>
+        </div>`;
+    }
+
+    // ---------- TAB 2: PLAN RULES ----------
+    function renderTabRules(v, snap) {
+      const m = v.manual || DEFAULT_MANUAL;
+      return `
+        <div class="stack">
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:10px;">📝 Manual Inputs (lưu riêng theo làng <code class="mono">${esc(v.tag)}</code>)</h2>
+            <div class="grid-4">
+              <div class="field"><label>Giờ đi ngủ</label><input class="input mono" type="time" value="${esc(m.sleep_start)}" onchange="updateManual('sleep_start', this.value)" /></div>
+              <div class="field"><label>Giờ thức dậy</label><input class="input mono" type="time" value="${esc(m.sleep_end)}" onchange="updateManual('sleep_end', this.value)" /></div>
+              <div class="field"><label>% Giảm thời gian (GP + Boost)</label><input class="input mono" type="number" min="0" max="80" value="${m.time_boost_pct||0}" onchange="updateManual('time_boost_pct', Number(this.value))" /></div>
+              <div class="field"><label>Hạn chót sự kiện</label><input class="input mono" type="datetime-local" value="${esc(m.event_deadline||'')}" onchange="updateManual('event_deadline', this.value)" /></div>
+            </div>
+            <div class="field" style="margin-top:8px;"><label>Ghi chú Potion / Book / Hammer / CWL Medals</label><input class="input" value="${esc(m.inventory_note||'')}" onchange="updateManual('inventory_note', this.value)" placeholder="vd: 2 Builder Potion, 1 Hammer Building, 300 CWL Medals..." /></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">⚙️ Rule Packs đã nạp (${state.rulePacks.length})</h2>
+              <button class="btn btn-sm" onclick="resetSamplePack()">Khôi phục gói mẫu TH18</button>
+            </div>
+            <div class="stack" style="gap:10px;">
+              ${state.rulePacks.map(p => {
+                const res = evaluateRulePack(p, snap, snap.now_sec);
+                return `<div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+                  <div class="flex-row justify-between" style="margin-bottom:8px;">
+                    <div><strong class="strong">${esc(p.title)}</strong> <span class="badge b-cyan mono">${esc(p.village_scope||'*')}</span></div>
+                    <div class="flex-row">
+                      <label class="switch"><input type="checkbox" ${p.enabled?'checked':''} onchange="togglePack('${esc(p.pack_id)}')" /><span>${p.enabled?'Bật':'Tắt'}</span></label>
+                      <button class="btn btn-sm" onclick="downloadFile('${esc(p.pack_id)}.json', JSON.stringify(state.rulePacks.find(x=>x.pack_id==='${esc(p.pack_id)}'), null, 2))">↓ .json</button>
+                    </div>
+                  </div>
+                  <div class="stack" style="gap:5px;">
+                    ${(p.rules||[]).map(r => {
+                      const ev = res.find(x => x.id === r.id);
+                      return `<div style="padding:7px 9px;border-radius:7px;background:var(--card);border:1px solid var(--border-soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;">
+                        <div style="flex:1;min-width:200px;">
+                          <div class="flex-row" style="gap:5px;"><span class="badge ${ev?.status==='pass'?'b-emerald':ev?.status==='alert'?'b-amber':'b-slate'}">${ev?ev.status.toUpperCase():'OFF'}</span><code class="mono strong" style="font-size:11.5px;">${esc(r.id)}</code><span class="badge b-slate mono">${esc(r.type)}</span></div>
+                          <div class="muted" style="font-size:11.5px;margin-top:2px;">${esc(ev?ev.message:r.message)}</div>
+                        </div>
+                        <label class="switch"><input type="checkbox" ${r.enabled!==false?'checked':''} onchange="toggleSingleRule('${esc(p.pack_id)}','${esc(r.id)}')" /></label>
+                      </div>`;
+                    }).join('')}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title" style="margin-bottom:8px;">➕ Dán / Import Rule Pack JSON</h2>
+            <textarea id="rule-ta" class="textarea" rows="6" placeholder='{"schema_version":"1.0","pack_id":"...","title":"...","rules":[...]}'></textarea>
+            <div class="flex-row" style="margin-top:8px;">
+              <button class="btn btn-solid-cyan" onclick="importRulePack()">Kiểm tra &amp; Nạp</button>
+              <label class="btn" style="cursor:pointer;">Chọn file .json<input type="file" accept=".json" style="display:none" onchange="importRuleFile(event)" /></label>
+            </div>
+          </section>
+        </div>`;
+    }
+    function updateManual(k, val) { const v = getActiveVillage(); v.manual[k] = val; saveState(); renderAll(); toast('Đã lưu Manual Inputs.'); }
+    function togglePack(id) { const p = state.rulePacks.find(x => x.pack_id === id); if (p) { p.enabled = !p.enabled; saveState(); renderAll(); } }
+    function toggleSingleRule(pid, rid) { const p = state.rulePacks.find(x => x.pack_id === pid); const r = p?.rules.find(x => x.id === rid); if (r) { r.enabled = r.enabled === false ? true : false; saveState(); renderAll(); } }
+    function resetSamplePack() { state.rulePacks = [JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))]; saveState(); renderAll(); toast('Đã khôi phục Rule Pack mẫu.'); }
+    function importRulePack() {
+      try {
+        const obj = JSON.parse(document.getElementById('rule-ta').value.trim());
+        if (!obj.schema_version || !obj.pack_id || !Array.isArray(obj.rules)) throw new Error('Thiếu schema_version / pack_id / rules');
+        const idx = state.rulePacks.findIndex(x => x.pack_id === obj.pack_id);
+        if (idx >= 0) state.rulePacks[idx] = obj; else state.rulePacks.push(obj);
+        saveState(); renderAll(); toast(`Đã nạp "${obj.title}"!`);
+      } catch (e) { toast('Lỗi Rule JSON: ' + e.message, 'err'); }
+    }
+    function importRuleFile(evt) { const f = evt.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { document.getElementById('rule-ta').value = r.result; importRulePack(); }; r.readAsText(f); }
+
+    // ---------- TAB 3: CÔNG TRÌNH & BẪY ----------
+    function renderTabBuildings(v, snap) {
+      const q = state.bldgSearch.trim().toLowerCase();
+      const map = {}; const rows = [];
+      for (const it of snap.buildings) {
+        const meta = ID_DICTIONARY.buildings[it.data] || { name: `Công trình (ID ${it.data})`, cat: 'Khác' };
+        if (state.bldgFilter === 'upgrading' && !it.has_timer) continue;
+        if (state.bldgFilter === 'gear_up' && !it.gear_up) continue;
+        if (state.bldgFilter === 'idle' && it.has_timer) continue;
+        if (q && !meta.name.toLowerCase().includes(q) && !String(it.data).includes(q)) continue;
+        const k = `${it.data}|${it.lvl}|${it.gear_up?1:0}|${it.finish_epoch||0}`;
+        if (!map[k]) { map[k] = { ...it, name: meta.name, cat: meta.cat, note: meta.note || '', cnt: 1 }; rows.push(map[k]); } else map[k].cnt++;
+      }
+      const walls = (v.exp?.buildings || []).filter(b => b.data === 1000010);
+      return `
+        <div class="stack">
+          <div class="card">
+            <div class="flex-row" style="margin-bottom:10px;">
+              <input class="input" style="max-width:260px;" placeholder="Tìm công trình hoặc ID..." value="${esc(state.bldgSearch)}" oninput="state.bldgSearch=this.value;renderMain();" />
+              <div class="pill-group">
+                ${[['all','Tất cả'],['upgrading','Đang nâng'],['gear_up','Có gear_up'],['idle','Rảnh']].map(([k,l])=>`<button class="pill ${state.bldgFilter===k?'active':''}" onclick="state.bldgFilter='${k}';renderMain();">${l}</button>`).join('')}
+              </div>
+              <span class="muted mono" style="font-size:11.5px;margin-left:auto;">Tường: ${walls.map(w=>`Lv.${w.lvl}×${w.cnt}`).join(' · ')}</span>
+            </div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Công trình</th><th>Nhóm</th><th>Cấp</th><th>SL</th><th>Trạng thái &amp; Dual Timer</th></tr></thead>
+              <tbody>
+                ${rows.map(b => `<tr>
+                  <td><div class="strong">${esc(b.name)}</div>${b.note?`<div class="dim" style="font-size:10.5px;">${esc(b.note)}</div>`:''}</td>
+                  <td><span class="badge b-slate">${esc(b.cat)}</span></td>
+                  <td class="mono strong">Lv.${b.lvl}${b.weapon?` (W${b.weapon})`:''}</td>
+                  <td class="mono">×${b.cnt}</td>
+                  <td>
+                    <div class="flex-row" style="gap:5px;">
+                      ${b.gear_up?`<span class="badge b-amber">gear_up</span>`:''}
+                      ${b.has_timer ? renderDualTimerHtml(b, snap, { totalSec: b.total_timer_sec }) : '<span class="dim" style="font-size:11.5px;">Rảnh</span>'}
+                    </div>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:8px;">💣 Bẫy Làng chính (${(v.exp?.traps||[]).reduce((s,t)=>s+(t.cnt||1),0)} bẫy)</h2>
+            <div class="table-wrap"><table><thead><tr><th>Bẫy</th><th>ID</th><th>Cấp</th><th>SL</th></tr></thead><tbody>
+              ${(v.exp?.traps||[]).map(t=>`<tr><td class="strong">${esc(resolveName('traps',t.data))}</td><td class="mono dim">${t.data}</td><td class="mono">Lv.${t.lvl}</td><td class="mono">×${t.cnt||1}</td></tr>`).join('')}
+            </tbody></table></div>
+          </div>
+        </div>`;
+    }
+
+    // ---------- TAB 4: TƯỚNG & TRANG BỊ ----------
+    function renderTabHeroes(v) {
+      const api = v.api; if (!api) return `<div class="card">Thiếu API JSON.</div>`;
+      const owned = api.heroEquipment || [];
+      const expEq = v.exp?.equipment || [];
+      return `
+        <div class="stack">
+          <div class="card"><h2 class="card-title" style="margin-bottom:10px;">👑 Tướng Làng chính &amp; Builder Base</h2>
+            <div class="grid-3">${(api.heroes||[]).map(h=>`<div style="padding:11px;border-radius:9px;background:var(--bg);border:1px solid var(--border);">
+              <div class="flex-row justify-between"><span class="strong">${esc(h.name)}</span><span class="mono" style="color:var(--amber);">${h.level}/${h.maxLevel}</span></div>
+              <div class="pbar" style="margin:6px 0;"><div class="pbar-fill" style="width:${(h.level/h.maxLevel)*100}%;background:var(--amber);"></div></div>
+              <div class="flex-row" style="gap:4px;">${(h.equipment||[]).map(e=>`<span class="badge ${e.maxLevel>=27?'b-violet':'b-slate'} mono">${esc(e.name)} ${e.level}/${e.maxLevel}</span>`).join('')||`<span class="dim" style="font-size:11px;">${esc(h.village)}</span>`}</div>
+            </div>`).join('')}</div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">🛡️ Trang bị Tướng (API: ${owned.length} sở hữu / Export: ${expEq.length})</h2>
+              <div class="pill-group"><button class="pill ${state.eqFilter==='owned'?'active':''}" onclick="state.eqFilter='owned';renderMain();">Đã sở hữu (${owned.length})</button><button class="pill ${state.eqFilter==='all'?'active':''}" onclick="state.eqFilter='all';renderMain();">Tất cả Export (${expEq.length})</button></div>
+            </div>
+            <div class="grid-4">
+              ${(state.eqFilter==='owned' ? owned.map(e=>({name:e.name,lvl:e.level,max:e.maxLevel,epic:e.maxLevel>=27,owned:true})) : expEq.map(e=>{const nm=ID_DICTIONARY.equipment[e.data]; const m=nm?owned.find(x=>x.name===nm):null; return {name:nm||`Equipment (ID ${e.data})`,lvl:e.lvl,max:m?.maxLevel||null,epic:(m?.maxLevel||0)>=27,owned:!!m};})).map(e=>`
+                <div style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px ${e.owned?'solid var(--border)':'dashed #334155'};display:flex;justify-content:space-between;align-items:center;opacity:${e.owned?1:0.7};">
+                  <span class="strong" style="font-size:12px;">${esc(e.name)} ${e.epic?'<span class="badge b-violet" style="font-size:9px;">Epic</span>':''} ${!e.owned?'<span class="badge b-rose" style="font-size:9px;">Khóa</span>':''}</span>
+                  <span class="mono" style="color:${e.owned?'var(--amber)':'var(--dim)'};">${e.lvl}${e.max?`/${e.max}`:''}</span>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ---------- TAB 5: LÍNH, PHÉP, PET & MÁY ----------
+    function renderTabArmy(v, snap) {
+      const api = v.api; if (!api) return `<div class="card">Thiếu API JSON.</div>`;
+      const activeUnits = snap.units.filter(u => u.has_timer);
+      const activePets = snap.pets.filter(p => p.has_timer);
+      const homeTroops = (api.troops || []).filter(t => t.village === 'home');
+      return `
+        <div class="stack">
+          ${(activeUnits.length || activePets.length) ? `
+            <div class="card"><h2 class="card-title" style="margin-bottom:8px;">⏱ Lab &amp; Pet House đang chạy</h2>
+              <div class="grid-2">
+                ${activeUnits.map(u=>`<div style="padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);"><div class="strong" style="margin-bottom:4px;">Lab: ${esc(resolveName('units',u.data))} (Lv.${u.lvl}→${u.lvl+1})</div>${renderDualTimerHtml(u, snap, { helperId: 93000001, totalSec: u.total_timer_sec })}</div>`).join('')}
+                ${activePets.map(p=>`<div style="padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);"><div class="strong" style="margin-bottom:4px;">Pet: ${esc(resolveName('pets',p.data))} (Lv.${p.lvl}→${p.lvl+1})</div>${renderDualTimerHtml(p, snap, { totalSec: p.total_timer_sec })}</div>`).join('')}
+              </div>
+            </div>` : ''}
+          <div class="card"><h2 class="card-title" style="margin-bottom:8px;">🧪 Phép (${(api.spells||[]).length})</h2>
+            <div class="grid-4">${(api.spells||[]).map(s=>`<div style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;justify-content:space-between;"><span class="strong" style="font-size:12px;">${esc(s.name)}</span><span class="mono" style="color:${s.level>=s.maxLevel?'var(--emerald)':'var(--violet)'};">${s.level}/${s.maxLevel}</span></div>`).join('')}</div>
+          </div>
+          <div class="card"><h2 class="card-title" style="margin-bottom:8px;">⚔️ Lính, Máy công thành &amp; Thú cưng (${homeTroops.length})</h2>
+            <div class="grid-4">${homeTroops.map(t=>`<div style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;justify-content:space-between;"><span class="strong" style="font-size:12px;">${esc(t.name)} ${t.superTroopIsActive?'<span class="badge b-violet" style="font-size:9px;">Active</span>':''}</span><span class="mono muted">${t.level}/${t.maxLevel}</span></div>`).join('')}</div>
+          </div>
+        </div>`;
+    }
+
+    // ---------- TAB 6: BUILDER BASE ----------
+    function renderTabBuilder(v, snap) {
+      const bbUp = snap.buildings2.filter(b => b.has_timer);
+      const ctRaw = v.exp?.boosts?.clocktower_cooldown || 0;
+      const ctEnd = snap.export_ts + ctRaw;
+      const bbTroops = (v.api?.troops || []).filter(t => t.village === 'builderBase');
+      const bbHeroes = (v.api?.heroes || []).filter(h => h.village === 'builderBase');
+      return `
+        <div class="stack">
+          <div class="card"><h2 class="card-title" style="margin-bottom:10px;">🛠️ Builder Base (BH${v.api?.builderHallLevel??'?'}) — Đang nâng &amp; Clock Tower</h2>
+            <div class="grid-2">
+              ${bbUp.map(b=>`<div style="padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);"><div class="strong" style="margin-bottom:4px;">${esc(resolveName('buildings2', b.data))} (Lv.${b.lvl}→${b.lvl+1})</div>${renderDualTimerHtml(b, snap, { totalSec: b.total_timer_sec })}</div>`).join('')}
+              <div style="padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);"><div class="strong" style="margin-bottom:4px;">Clock Tower Cooldown</div>${ctEnd>snap.now_sec?renderDualTimerHtml({finish_epoch:ctEnd,upgrading:true},snap,{overrideEpoch:ctEnd,hideHelperEst:true}):`<span class="badge b-emerald">✓ Sẵn sàng</span>`}</div>
+            </div>
+          </div>
+          <div class="card"><h2 class="card-title" style="margin-bottom:8px;">Tướng &amp; Lính Builder Base</h2>
+            <div class="grid-4">${[...bbHeroes, ...bbTroops].map(x=>`<div style="padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);display:flex;justify-content:space-between;"><span class="strong" style="font-size:12px;">${esc(x.name)}</span><span class="mono muted">${x.level}/${x.maxLevel}</span></div>`).join('')}</div>
+          </div>
+        </div>`;
+    }
+
+    // ---------- TAB 7: CẦU NỐI AI & NHẬP DỮ LIỆU ----------
+    function renderTabAi(v, snap, ruleResults) {
+      const on = Boolean(v.aiEnabled);
+      const compact = on ? buildCompactAiPacket(v, snap, ruleResults) : '';
+      return `
+        <div class="stack">
+          <div class="card" style="border-color:${on?'rgba(16,185,129,0.5)':'rgba(244,63,94,0.45)'};">
+            <div class="flex-row justify-between">
+              <div><h2 class="card-title">🤖 Cầu nối AI (AI Bridge) <span class="badge ${on?'b-emerald':'b-rose'}">${on?'ĐANG BẬT':'ĐÃ KHÓA'}</span></h2><p class="card-sub">Mặc định TẮT: <code class="mono">window.__COC_AI_CONTEXT__ = null</code> và DOM rỗng.</p></div>
+              <button class="btn ${on?'btn-solid-rose':'btn-solid-emerald'}" onclick="toggleAi()">${on?'Khóa quyền AI':'Bật cho phép AI đọc'}</button>
+            </div>
+          </div>
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:8px;">Xuất Gói AI (tự kèm Countdown + ETA)</h3>
+              <div class="flex-row" style="margin-bottom:10px;">
+                <label class="switch"><input type="checkbox" ${state.aiOpts.includeBB?'checked':''} onchange="state.aiOpts.includeBB=this.checked;renderMain();" /><span>Kèm Builder Base</span></label>
+                <label class="switch"><input type="checkbox" ${state.aiOpts.includeHeroes?'checked':''} onchange="state.aiOpts.includeHeroes=this.checked;renderMain();" /><span>Kèm Tướng</span></label>
+              </div>
+              <div class="stack" style="gap:7px;">
+                <button class="btn btn-solid-cyan" ${on?'':'disabled'} onclick="copyAi('compact')">Copy Gói AI Siêu Gọn</button>
+                <button class="btn btn-violet" ${on?'':'disabled'} onclick="copyAi('prompt')">Copy Prompt hoàn chỉnh dán vào chat</button>
+                <button class="btn" ${on?'':'disabled'} onclick="copyAi('json')">Copy AI JSON v1</button>
+                <button class="btn" ${on?'':'disabled'} onclick="copyAi('raw')">Copy Raw Merged JSON</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="card-title" style="margin-bottom:6px;">Xem trước</h3>
+              ${on ? `<textarea class="textarea" rows="12" readonly>${esc(compact)}</textarea>` : `<div class="muted" style="padding:36px 16px;text-align:center;border:1px dashed var(--border);border-radius:8px;">🔒 Đang khóa quyền AI.</div>`}
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="card-title" style="margin-bottom:8px;">💾 Nhập / Gộp JSON &amp; Quản lý nhiều làng (${state.villages.length})</h2>
+            <textarea id="imp-ta" class="textarea" rows="5" placeholder="Dán Developer API JSON hoặc In-game Data Export JSON..."></textarea>
+            <div class="flex-row" style="margin-top:8px;">
+              <button class="btn btn-solid-cyan" onclick="importVillageJson()">Nhận diện &amp; Lưu / Gộp</button>
+              <button class="btn btn-emerald" onclick="downloadFile('my-laziness-v011-backup.json', JSON.stringify({villages:state.villages,rulePacks:state.rulePacks},null,2))">↓ Backup .json</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function toggleAi() { const v = getActiveVillage(); v.aiEnabled = !v.aiEnabled; saveState(); renderAll(); toast(v.aiEnabled ? 'Đã MỞ quyền AI.' : 'Đã KHÓA quyền AI.'); }
+    function copyAi(mode) {
+      const v = getActiveVillage(); if (!v?.aiEnabled) return;
+      const nowSec = getNowSec();
+      const snap = normalizeSnapshot(v.exp, v.api, v.manual, nowSec);
+      const rules = state.rulePacks.flatMap(p => evaluateRulePack(p, snap, nowSec));
+      if (mode === 'compact') copyText(buildCompactAiPacket(v, snap, rules), 'Đã copy Gói AI Siêu Gọn!');
+      else if (mode === 'prompt') copyText(`Phân tích trạng thái làng sau (đã tính sẵn Countdown & ETA) và đề xuất lịch xếp thợ tối ưu:\n\n` + buildCompactAiPacket(v, snap, rules), 'Đã copy Prompt!');
+      else if (mode === 'json') copyText(JSON.stringify(buildAiJsonV1(v, snap, rules), null, 2), 'Đã copy AI JSON v1!');
+      else copyText(JSON.stringify({ api: v.api, export: v.exp }, null, 2), 'Đã copy Raw JSON!');
+    }
+    function importVillageJson() {
+      try {
+        const obj = JSON.parse(document.getElementById('imp-ta').value.trim());
+        const tag = String(obj.tag || '').toUpperCase();
+        if (!tag) throw new Error('Thiếu tag');
+        const isExp = ('buildings' in obj) && ('timestamp' in obj);
+        let t = state.villages.find(x => x.tag.toUpperCase() === tag);
+        if (!t) { t = { id: 'v_' + Date.now(), tag, alias: obj.name || tag, api: null, exp: null, manual: { ...DEFAULT_MANUAL }, aiEnabled: false }; state.villages.push(t); }
+        if (isExp) t.exp = obj; else t.api = obj;
+        state.activeId = t.id; saveState(); renderAll(); toast(`Đã lưu ${isExp?'Export':'API'} cho ${tag}!`);
+      } catch (e) { toast('Lỗi JSON: ' + e.message, 'err'); }
+    }
+    function viewSharedPayload() { openModal(`<h3 style="margin:0 0 8px;">#ai-share Read-only</h3><textarea class="textarea" rows="14" readonly>${esc(JSON.stringify(state.sharedPayload,null,2))}</textarea>`); }
+    function dismissShareBanner() { document.getElementById('share-banner').classList.add('hidden'); history.replaceState(null, '', location.pathname); }
+
+    // Live ticker mỗi giây cập nhật đồng thời Countdown + ETA + Đồng hồ footer
+    setInterval(() => {
+      const nowSec = getNowSec();
+      document.getElementById('footer-clock').textContent = `Hiện tại: ${fmtEtaLabel(nowSec, nowSec, 'detail')} (${getTz()})`;
+      document.querySelectorAll('[data-endts]').forEach(el => {
+        const endTs = Number(el.getAttribute('data-endts'));
+        const rem = endTs - nowSec;
+        if (rem > 0) el.textContent = fmtCountdown(rem);
+        else { el.textContent = `✓ Đã xong (${fmtAgo(-rem)})`; el.className = 'dt-done'; }
+      });
+      document.querySelectorAll('[data-etats]').forEach(el => {
+        const ep = Number(el.getAttribute('data-etats'));
+        if (ep) el.textContent = `Xong ${fmtEtaLabel(ep, nowSec)}`;
+      });
+    }, 1000);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      if (location.hash.startsWith('#ai-share=')) {
+        try {
+          let b64 = location.hash.slice(10).replace(/-/g,'+').replace(/_/g,'/');
+          while (b64.length % 4) b64 += '=';
+          state.sharedPayload = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))));
+          document.getElementById('share-banner').classList.remove('hidden');
+        } catch {}
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>

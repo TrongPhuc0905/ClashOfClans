@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My laziness v0.2.2 — CoC Visual Planner, Rule Engine, Notifications &amp; AI Bridge</title>
+  <title>My laziness v0.2.3 — CoC Visual Planner, Rule Engine, Notifications &amp; AI Bridge</title>
   <!-- Anti-flash theme script: runs synchronously before body renders -->
   <script>
     (function() {
@@ -20,9 +20,6 @@
     })();
   </script>
   <style>
-    /* =========================================================================
-       1. SEMANTIC THEME VARIABLES (DARK & LIGHT)
-       ========================================================================= */
     :root, [data-theme="dark"] {
       --bg: #0b1120;
       --bg-grad-1: rgba(56, 189, 248, 0.08);
@@ -63,7 +60,6 @@
       --scrollbar-thumb: #334155;
       --scrollbar-track: #0b1120;
     }
-
     [data-theme="light"] {
       --bg: #f1f5f9;
       --bg-grad-1: rgba(2, 132, 199, 0.06);
@@ -104,7 +100,6 @@
       --scrollbar-thumb: #94a3b8;
       --scrollbar-track: #e2e8f0;
     }
-
     * { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0;
@@ -121,24 +116,16 @@
     }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
     .tabular { font-variant-numeric: tabular-nums; }
-
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { scrollbar-width: none; }
-
-    /* Layout Helpers */
     .container { max-width: 1440px; width: 100%; margin: 0 auto; padding: 0 14px; }
     @media (min-width: 640px) { .container { padding: 0 20px; } }
-    .flex { display: flex; }
-    .flex-col { display: flex; flex-direction: column; }
-    .flex-wrap { flex-wrap: wrap; }
-    .items-center { align-items: center; }
-    .items-start { align-items: flex-start; }
-    .justify-between { justify-content: space-between; }
-    .justify-end { justify-content: flex-end; }
-    .justify-center { justify-content: center; }
+    .flex { display: flex; } .flex-col { display: flex; flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; } .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; } .justify-end { justify-content: flex-end; } .justify-center { justify-content: center; }
     .gap-1 { gap: 4px; } .gap-1\.5 { gap: 6px; } .gap-2 { gap: 8px; } .gap-2\.5 { gap: 10px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
     .grid { display: grid; }
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -150,78 +137,24 @@
     @media (min-width: 600px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 1040px) { .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .grid-5 { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-    .min-w-0 { min-width: 0; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hidden { display: none !important; }
-    .w-full { width: 100%; }
-
-    /* Cards & Surfaces */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-    .sub-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border-soft);
-      border-radius: 11px;
-      padding: 12px;
-    }
+    .min-w-0 { min-width: 0; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hidden { display: none !important; } .w-full { width: 100%; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+    .sub-card { background: var(--surface-2); border: 1px solid var(--border-soft); border-radius: 11px; padding: 12px; }
     .sub-card.is-hero { border-color: var(--violet-bd); }
     .sub-card.is-done { border-color: var(--emerald-bd); background: var(--emerald-bg); }
     .sub-card.is-top { box-shadow: 0 0 0 1px var(--cyan-bd); }
-
-    /* Header & Tabs */
-    .app-header {
-      position: sticky; top: 0; z-index: 40;
-      background: var(--surface-glass);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--cyan-bg), var(--violet-bg));
-      border: 1px solid var(--cyan-bd);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--cyan); font-size: 17px; font-weight: 800;
-    }
-    .theme-seg {
-      display: inline-flex; align-items: center;
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 9px; padding: 2px; gap: 2px;
-    }
-    .theme-seg button {
-      border: none; background: transparent; color: var(--text-muted);
-      font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px;
-      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
-    }
+    .app-header { position: sticky; top: 0; z-index: 40; background: var(--surface-glass); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .brand-icon { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; background: linear-gradient(135deg, var(--cyan-bg), var(--violet-bg)); border: 1px solid var(--cyan-bd); display: flex; align-items: center; justify-content: center; color: var(--cyan); font-size: 17px; font-weight: 800; }
+    .theme-seg { display: inline-flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+    .theme-seg button { border: none; background: transparent; color: var(--text-muted); font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
     .theme-seg button:hover { color: var(--text); }
-    .theme-seg button.active {
-      background: var(--surface); color: var(--cyan);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
-    }
-    .nav-tabs {
-      display: flex; gap: 4px; overflow-x: auto; padding-bottom: 0; margin-top: 8px;
-    }
-    .tab-btn {
-      border: none; background: transparent; color: var(--text-muted);
-      font-size: 12.5px; font-weight: 600; padding: 8px 12px;
-      border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0;
-      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
-      transition: all 0.14s ease;
-    }
+    .theme-seg button.active { background: var(--surface); color: var(--cyan); box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
+    .nav-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 0; margin-top: 8px; }
+    .tab-btn { border: none; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; padding: 8px 12px; border-bottom: 2px solid transparent; border-radius: 8px 8px 0 0; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s ease; }
     .tab-btn:hover { color: var(--text); background: var(--surface-2); }
     .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); background: var(--cyan-bg); }
-
-    /* Buttons & Inputs */
-    .btn {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      white-space: nowrap; transition: all 0.14s ease;
-    }
+    .btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: all 0.14s ease; }
     .btn:hover:not(:disabled) { background: var(--surface-3); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--cyan); color: var(--btn-primary-text); border-color: var(--cyan); }
@@ -231,82 +164,26 @@
     .btn-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
     .btn-danger { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-bd); }
     .btn-sm { font-size: 11px; padding: 4px 8px; border-radius: 7px; }
-
-    input[type="text"], input[type="number"], input[type="time"], input[type="datetime-local"], select, textarea {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.14s ease;
-    }
+    input[type="text"], input[type="number"], input[type="time"], input[type="datetime-local"], select, textarea { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; font-family: inherit; outline: none; transition: border-color 0.14s ease; }
     input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
     textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; resize: vertical; }
-
-    .toggle {
-      appearance: none; -webkit-appearance: none;
-      width: 34px; height: 19px; border-radius: 999px;
-      background: var(--surface-3); border: 1px solid var(--border);
-      position: relative; cursor: pointer; flex-shrink: 0; transition: all 0.16s ease;
-    }
-    .toggle::after {
-      content: ''; position: absolute; width: 13px; height: 13px; border-radius: 50%;
-      background: var(--text-muted); top: 2px; left: 2px; transition: transform 0.16s ease, background 0.16s ease;
-    }
+    .toggle { appearance: none; -webkit-appearance: none; width: 34px; height: 19px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--border); position: relative; cursor: pointer; flex-shrink: 0; transition: all 0.16s ease; }
+    .toggle::after { content: ''; position: absolute; width: 13px; height: 13px; border-radius: 50%; background: var(--text-muted); top: 2px; left: 2px; transition: transform 0.16s ease, background 0.16s ease; }
     .toggle:checked { background: var(--emerald-bg); border-color: var(--emerald); }
     .toggle:checked::after { transform: translateX(15px); background: var(--emerald); }
-
-    /* Pills & Badges */
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface-3); color: var(--text-2);
-      white-space: nowrap;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-3); color: var(--text-2); white-space: nowrap; }
     .badge-cyan { background: var(--cyan-bg); color: var(--cyan); border-color: var(--cyan-bd); }
     .badge-emerald { background: var(--emerald-bg); color: var(--emerald); border-color: var(--emerald-bd); }
     .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
     .badge-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
     .badge-rose { background: var(--rose-bg); color: var(--rose); border-color: var(--rose-bd); }
-    .pill-btn {
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
-      font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; cursor: pointer;
-      white-space: nowrap; transition: all 0.12s ease;
-    }
+    .pill-btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: all 0.12s ease; }
     .pill-btn:hover { color: var(--text); }
     .pill-btn.active { background: var(--cyan-bg); color: var(--cyan); border-color: var(--cyan-bd); }
-
-    /* Live Smart Progress Bar */
-    .p-track {
-      position: relative;
-      width: 100%; height: 9px;
-      border-radius: 999px;
-      background: var(--track-bg);
-      overflow: visible;
-    }
-    .p-track-inner {
-      position: relative;
-      width: 100%; height: 100%;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .p-fill {
-      height: 100%;
-      border-radius: 999px;
-      position: relative;
-      transition: width 0.6s linear;
-      min-width: 0;
-    }
-    .p-fill::after {
-      content: '';
-      position: absolute; right: 0; top: 0; bottom: 0; width: 4px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.75);
-      box-shadow: 0 0 8px rgba(255,255,255,0.65);
-    }
+    .p-track { position: relative; width: 100%; height: 9px; border-radius: 999px; background: var(--track-bg); overflow: visible; }
+    .p-track-inner { position: relative; width: 100%; height: 100%; border-radius: 999px; overflow: hidden; }
+    .p-fill { height: 100%; border-radius: 999px; position: relative; transition: width 0.6s linear; min-width: 0; }
+    .p-fill::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 4px; border-radius: 999px; background: rgba(255,255,255,0.75); box-shadow: 0 0 8px rgba(255,255,255,0.65); }
     .p-fill.done::after { display: none; }
     .p-cat-building { background: linear-gradient(90deg, #0284c7, #38bdf8); }
     .p-cat-hero { background: linear-gradient(90deg, #d97706, #fbbf24); }
@@ -316,117 +193,37 @@
     .p-state-soon { background: linear-gradient(90deg, #059669, #34d399); animation: pShimmer 1.8s ease-in-out infinite; }
     .p-state-under2h { background: linear-gradient(90deg, #d97706, #fbbf24); }
     .p-state-done { background: var(--emerald); }
-    @keyframes pShimmer {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.18); }
-    }
-    .p-helper-marker {
-      position: absolute; top: -3px; bottom: -3px; width: 2px;
-      background: var(--violet);
-      border-radius: 2px;
-      z-index: 3;
-      pointer-events: none;
-    }
-    .live-dot {
-      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-      background: var(--emerald); margin-right: 4px;
-      animation: pulseDot 1.6s ease-in-out infinite;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.8); }
-    }
-    .dur-popover {
-      margin-top: 6px;
-      padding: 10px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--cyan-bd);
-      box-shadow: var(--shadow);
-    }
-
-    /* Gantt */
+    @keyframes pShimmer { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+    .p-helper-marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--violet); border-radius: 2px; z-index: 3; pointer-events: none; }
+    .live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); margin-right: 4px; animation: pulseDot 1.6s ease-in-out infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+    .dur-popover { margin-top: 6px; padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--cyan-bd); box-shadow: var(--shadow); }
     .gantt-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
     .gantt-grid { min-width: 820px; }
     .gantt-row { display: grid; grid-template-columns: 230px 1fr; border-bottom: 1px solid var(--border-soft); min-height: 48px; }
     .gantt-row:last-child { border-bottom: none; }
     .gantt-label { padding: 6px 10px; border-right: 1px solid var(--border-soft); background: var(--surface); display: flex; flex-direction: column; justify-content: center; }
     .gantt-track { position: relative; overflow: hidden; }
-    .gantt-sleep {
-      position: absolute; top: 0; bottom: 0; pointer-events: none;
-      background: repeating-linear-gradient(-45deg, var(--sleep-bg), var(--sleep-bg) 6px, var(--sleep-stripe) 6px, var(--sleep-stripe) 12px);
-      border-left: 1px solid var(--sleep-bd); border-right: 1px solid var(--sleep-bd);
-    }
-    .gantt-bar {
-      position: absolute; top: 8px; bottom: 8px; border-radius: 6px;
-      border: 1px solid var(--cyan); background: var(--cyan-bg);
-      color: var(--text); font-size: 10.5px; font-weight: 700;
-      padding: 0 8px; display: flex; align-items: center; overflow: hidden; white-space: nowrap;
-      cursor: pointer; z-index: 3;
-    }
+    .gantt-sleep { position: absolute; top: 0; bottom: 0; pointer-events: none; background: repeating-linear-gradient(-45deg, var(--sleep-bg), var(--sleep-bg) 6px, var(--sleep-stripe) 6px, var(--sleep-stripe) 12px); border-left: 1px solid var(--sleep-bd); border-right: 1px solid var(--sleep-bd); }
+    .gantt-bar { position: absolute; top: 8px; bottom: 8px; border-radius: 6px; border: 1px solid var(--cyan); background: var(--cyan-bg); color: var(--text); font-size: 10.5px; font-weight: 700; padding: 0 8px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; cursor: pointer; z-index: 3; }
     .gantt-bar:hover { filter: brightness(1.12); transform: translateY(-1px); }
-
-    /* Tables */
     .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
     th { background: var(--surface-3); color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; padding: 9px 10px; white-space: nowrap; }
     td { padding: 9px 10px; border-top: 1px solid var(--border-soft); vertical-align: middle; }
-
-    /* Toast & Modal */
-    #toast-stack {
-      position: fixed; bottom: 16px; right: 16px; z-index: 120;
-      display: flex; flex-direction: column; gap: 8px;
-      max-width: 380px; width: calc(100vw - 32px); pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text);
-      font-size: 12px; font-weight: 500; box-shadow: var(--shadow);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      transition: opacity 0.2s ease;
-    }
-    .toast.ok { border-color: var(--emerald-bd); }
-    .toast.warn { border-color: var(--amber-bd); }
-    .toast.err { border-color: var(--rose-bd); }
-
-    #app-modal {
-      position: fixed; inset: 0; z-index: 100;
-      display: none; align-items: center; justify-content: center;
-      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); padding: 14px;
-    }
+    #toast-stack { position: fixed; bottom: 16px; right: 16px; z-index: 120; display: flex; flex-direction: column; gap: 8px; max-width: 380px; width: calc(100vw - 32px); pointer-events: none; }
+    .toast { pointer-events: auto; padding: 10px 13px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 500; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: opacity 0.2s ease; }
+    .toast.ok { border-color: var(--emerald-bd); } .toast.warn { border-color: var(--amber-bd); } .toast.err { border-color: var(--rose-bd); }
+    #app-modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px); padding: 14px; }
     #app-modal.open { display: flex; }
-    .modal-body {
-      width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 18px; box-shadow: var(--shadow);
-    }
-
-    .notif-preview-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-    }
-    .app-footer {
-      margin-top: 28px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 12px 0;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
+    .modal-body { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+    .notif-preview-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
+    .app-footer { margin-top: 28px; border-top: 1px solid var(--border); background: var(--surface); padding: 12px 0; font-size: 11.5px; color: var(--text-muted); }
   </style>
 </head>
 <body>
-  <!-- DOM Bridge cho AI (mặc định RỖNG khi AI Bridge TẮT) -->
   <script type="application/json" id="ai-village-context"></script>
-
-  <!-- Toast Stack -->
   <div id="toast-stack"></div>
-
-  <!-- Read-only #ai-share banner -->
   <div id="share-banner" class="hidden" style="background:var(--cyan-bg);border-bottom:1px solid var(--cyan-bd);padding:8px 0;font-size:12px;">
     <div class="container flex flex-wrap items-center justify-between gap-2">
       <span>🔗 Đang mở liên kết chia sẻ chỉ đọc <code class="mono">#ai-share</code> (không ghi đè dữ liệu cục bộ).</span>
@@ -436,46 +233,34 @@
       </div>
     </div>
   </div>
-
-  <!-- Sticky Header -->
   <header class="app-header">
     <div class="container" style="padding-top:10px;">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <!-- Brand -->
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="brand-icon">⏱</div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <strong style="font-size:15px;letter-spacing:-0.01em;">My laziness</strong>
-              <span class="badge badge-cyan mono">v0.2.2</span>
+              <span class="badge badge-cyan mono">v0.2.3</span>
             </div>
             <div class="truncate" style="font-size:11px;color:var(--text-muted);">CoC Visual Planner, Rule Engine, Notifications &amp; AI Bridge</div>
           </div>
         </div>
-
-        <!-- Header Controls -->
         <div class="flex flex-wrap items-center gap-1.5">
           <select id="header-village-select" aria-label="Chọn làng" onchange="selectVillage(this.value)" style="max-width:230px;font-weight:600;"></select>
-
           <button class="btn btn-sm btn-primary" onclick="openQuickImportModal()">+ Nạp JSON</button>
           <button id="header-delete-btn" class="btn btn-sm btn-danger" onclick="openDeleteVillageModal(state.activeId)">🗑️ Xóa</button>
-
-          <!-- Theme Switcher -->
           <div class="theme-seg" role="group" aria-label="Chế độ giao diện">
             <button type="button" data-theme-opt="light" onclick="setThemePref('light')" title="Giao diện Sáng">☀️ Sáng</button>
             <button type="button" data-theme-opt="dark" onclick="setThemePref('dark')" title="Giao diện Tối">🌙 Tối</button>
             <button type="button" data-theme-opt="system" onclick="setThemePref('system')" title="Theo hệ thống">💻</button>
           </div>
-
           <button id="header-bell-btn" class="btn btn-sm" onclick="switchTab('notifications')" title="Thông báo hoàn thành">
             🔔 <span id="header-unread-badge" class="badge badge-rose mono hidden" style="padding:0 5px;">0</span>
           </button>
-
           <button id="header-ai-btn" class="btn btn-sm btn-danger" onclick="switchTab('ai')">AI: KHÓA</button>
         </div>
       </div>
-
-      <!-- 8 Responsive Tabs -->
       <nav class="nav-tabs no-scrollbar" role="tablist">
         <button class="tab-btn" data-tab="progress" onclick="switchTab('progress')">📊 Tiến trình</button>
         <button class="tab-btn" data-tab="gantt" onclick="switchTab('gantt')">📅 Gantt</button>
@@ -490,84 +275,43 @@
       </nav>
     </div>
   </header>
-
-  <!-- Main Content -->
   <main id="app-main" class="container" style="padding-top:16px;padding-bottom:24px;"></main>
-
-  <!-- Footer -->
   <footer class="app-footer">
     <div class="container flex flex-wrap items-center justify-between gap-2">
-      <span><strong>My laziness v0.2.2</strong> • 100% Client-side • Zero CDN • Lưu cục bộ trên <code class="mono">localStorage</code></span>
+      <span><strong>My laziness v0.2.3</strong> • 100% Client-side • Zero CDN • Lưu cục bộ trên <code class="mono">localStorage</code></span>
       <span id="footer-clock" class="mono">--</span>
     </div>
   </footer>
-
-  <!-- Custom Modal -->
   <div id="app-modal" onclick="if(event.target===this) closeModal()">
     <div id="app-modal-body" class="modal-body"></div>
   </div>
-
   <script>
-    // =========================================================================
-    // 1. DICTIONARY (SAFE UNVERIFIED IDS MARKED CLEANLY)
-    // =========================================================================
     const ID_DICT = {
-      helpers: {
-        93000000: "Builder's Apprentice",
-        93000001: "Lab Assistant",
-        93000002: "Alchemist",
-        93000003: "Helper #93000003"
-      },
+      helpers: { 93000000: "Builder's Apprentice", 93000001: "Lab Assistant", 93000002: "Alchemist", 93000003: "Helper #93000003" },
       buildings: {
-        1000000: { name: "Army Camp", cat: "Quân đội" },
-        1000001: { name: "Town Hall", cat: "Tiện ích" },
-        1000002: { name: "Elixir Collector", cat: "Tài nguyên" },
-        1000003: { name: "Elixir Storage", cat: "Tài nguyên" },
-        1000004: { name: "Gold Mine", cat: "Tài nguyên" },
-        1000005: { name: "Gold Storage", cat: "Tài nguyên" },
-        1000006: { name: "Barracks", cat: "Quân đội" },
-        1000007: { name: "Laboratory", cat: "Quân đội" },
-        1000008: { name: "Cannon", cat: "Phòng thủ" },
-        1000009: { name: "Archer Tower", cat: "Phòng thủ" },
-        1000010: { name: "Wall", cat: "Tường" },
-        1000011: { name: "Wizard Tower", cat: "Phòng thủ" },
-        1000012: { name: "Air Defense", cat: "Phòng thủ" },
-        1000013: { name: "Mortar", cat: "Phòng thủ" },
-        1000014: { name: "Clan Castle", cat: "Quân đội" },
-        1000015: { name: "Builder's Hut", cat: "Tiện ích" },
-        1000019: { name: "Hidden Tesla", cat: "Phòng thủ" },
-        1000020: { name: "Spell Factory", cat: "Quân đội" },
-        1000021: { name: "X-Bow", cat: "Phòng thủ" },
-        1000023: { name: "Dark Elixir Drill", cat: "Tài nguyên" },
-        1000024: { name: "Dark Elixir Storage", cat: "Tài nguyên" },
-        1000026: { name: "Dark Barracks", cat: "Quân đội" },
-        1000027: { name: "Inferno Tower", cat: "Phòng thủ" },
-        1000028: { name: "Air Sweeper", cat: "Phòng thủ" },
-        1000029: { name: "Dark Spell Factory", cat: "Quân đội" },
-        1000032: { name: "Bomb Tower", cat: "Phòng thủ" },
-        1000059: { name: "Workshop", cat: "Quân đội" },
-        1000067: { name: "Scattershot", cat: "Phòng thủ" },
-        1000068: { name: "Pet House", cat: "Quân đội" },
-        1000070: { name: "Blacksmith", cat: "Quân đội" },
-        1000071: { name: "Hero Hall", cat: "Quân đội" },
-        1000072: { name: "Spell Tower", cat: "Phòng thủ" },
-        1000077: { name: "Monolith", cat: "Phòng thủ" },
-        1000084: { name: "Ricochet/Multi-Archer (1000084)", cat: "Phòng thủ" },
-        1000085: { name: "Ricochet/Multi-Archer (1000085)", cat: "Phòng thủ" },
-        1000089: { name: "Firespitter", cat: "Phòng thủ" },
-        1000093: { name: "Helper Hut", cat: "Tiện ích" },
-        1000097: { name: "Crafting Station", cat: "Phòng thủ" },
+        1000000: { name: "Army Camp", cat: "Quân đội" }, 1000001: { name: "Town Hall", cat: "Tiện ích" },
+        1000002: { name: "Elixir Collector", cat: "Tài nguyên" }, 1000003: { name: "Elixir Storage", cat: "Tài nguyên" },
+        1000004: { name: "Gold Mine", cat: "Tài nguyên" }, 1000005: { name: "Gold Storage", cat: "Tài nguyên" },
+        1000006: { name: "Barracks", cat: "Quân đội" }, 1000007: { name: "Laboratory", cat: "Quân đội" },
+        1000008: { name: "Cannon", cat: "Phòng thủ" }, 1000009: { name: "Archer Tower", cat: "Phòng thủ" },
+        1000010: { name: "Wall", cat: "Tường" }, 1000011: { name: "Wizard Tower", cat: "Phòng thủ" },
+        1000012: { name: "Air Defense", cat: "Phòng thủ" }, 1000013: { name: "Mortar", cat: "Phòng thủ" },
+        1000014: { name: "Clan Castle", cat: "Quân đội" }, 1000015: { name: "Builder's Hut", cat: "Tiện ích" },
+        1000019: { name: "Hidden Tesla", cat: "Phòng thủ" }, 1000020: { name: "Spell Factory", cat: "Quân đội" },
+        1000021: { name: "X-Bow", cat: "Phòng thủ" }, 1000023: { name: "Dark Elixir Drill", cat: "Tài nguyên" },
+        1000024: { name: "Dark Elixir Storage", cat: "Tài nguyên" }, 1000026: { name: "Dark Barracks", cat: "Quân đội" },
+        1000027: { name: "Inferno Tower", cat: "Phòng thủ" }, 1000028: { name: "Air Sweeper", cat: "Phòng thủ" },
+        1000029: { name: "Dark Spell Factory", cat: "Quân đội" }, 1000032: { name: "Bomb Tower", cat: "Phòng thủ" },
+        1000059: { name: "Workshop", cat: "Quân đội" }, 1000067: { name: "Scattershot", cat: "Phòng thủ" },
+        1000068: { name: "Pet House", cat: "Quân đội" }, 1000070: { name: "Blacksmith", cat: "Quân đội" },
+        1000071: { name: "Hero Hall", cat: "Quân đội" }, 1000072: { name: "Spell Tower", cat: "Phòng thủ" },
+        1000077: { name: "Monolith", cat: "Phòng thủ" }, 1000084: { name: "Ricochet/Multi-Archer (1000084)", cat: "Phòng thủ" },
+        1000085: { name: "Ricochet/Multi-Archer (1000085)", cat: "Phòng thủ" }, 1000089: { name: "Firespitter", cat: "Phòng thủ" },
+        1000093: { name: "Helper Hut", cat: "Tiện ích" }, 1000097: { name: "Crafting Station", cat: "Phòng thủ" },
         1000106: { name: "Công trình #1000106", cat: "Khác" }
       },
-      traps: {
-        12000000: "Bomb", 12000001: "Spring Trap", 12000002: "Giant Bomb",
-        12000005: "Air Bomb", 12000006: "Seeking Air Mine", 12000008: "Skeleton Trap",
-        12000016: "Tornado Trap", 12000020: "Giga Bomb"
-      },
-      heroes: {
-        28000000: "Barbarian King", 28000001: "Archer Queen", 28000002: "Grand Warden",
-        28000004: "Royal Champion", 28000006: "Minion Prince", 28000007: "Dragon Duke"
-      },
+      traps: { 12000000: "Bomb", 12000001: "Spring Trap", 12000002: "Giant Bomb", 12000005: "Air Bomb", 12000006: "Seeking Air Mine", 12000008: "Skeleton Trap", 12000016: "Tornado Trap", 12000020: "Giga Bomb" },
+      heroes: { 28000000: "Barbarian King", 28000001: "Archer Queen", 28000002: "Grand Warden", 28000004: "Royal Champion", 28000006: "Minion Prince", 28000007: "Dragon Duke" },
       heroes2: { 28000003: "Battle Machine", 28000005: "Battle Copter" },
       pets: { 73000000: "L.A.S.S.I", 73000001: "Mighty Yak", 73000002: "Electro Owl", 73000003: "Unicorn" },
       units: {
@@ -586,18 +330,14 @@
         26000017: "Skeleton Spell", 26000028: "Bat Spell", 26000035: "Invisibility Spell",
         26000053: "Recall Spell", 26000070: "Overgrowth Spell"
       },
-      siege_machines: {
-        4000051: "Wall Wrecker", 4000052: "Battle Blimp", 4000062: "Stone Slammer",
-        4000075: "Log Launcher", 4000087: "Flame Flinger", 4000091: "Siege Barracks"
-      },
+      siege_machines: { 4000051: "Wall Wrecker", 4000052: "Battle Blimp", 4000062: "Stone Slammer", 4000075: "Log Launcher", 4000087: "Flame Flinger", 4000091: "Siege Barracks" },
       equipment: {
         90000000: "Barbarian Puppet", 90000001: "Rage Vial", 90000002: "Archer Puppet",
         90000003: "Invisibility Vial", 90000004: "Eternal Tome", 90000005: "Life Gem",
         90000006: "Seeking Shield", 90000008: "Earthquake Boots", 90000010: "Giant Gauntlet",
         90000011: "Vampstache", 90000014: "Spiky Ball", 90000015: "Frozen Arrow",
         90000017: "Giant Arrow", 90000020: "Healer Puppet", 90000022: "Fireball",
-        90000024: "Rage Gem", 90000035: "Dark Crown", 90000039: "Magic Mirror",
-        90000063: "Blizzard Axe"
+        90000024: "Rage Gem", 90000035: "Dark Crown", 90000039: "Magic Mirror", 90000063: "Blizzard Axe"
       },
       buildings2: {
         1000033: "Wall (BB)", 1000034: "Builder Hall", 1000035: "Gold Mine (BB)",
@@ -611,11 +351,7 @@
         1000057: "Công trình BB #1000057", 1000058: "Công trình BB #1000058"
       },
       traps2: { 12000010: "Spring Trap (BB)", 12000011: "Bẫy BB #12000011", 12000013: "Bẫy BB #12000013", 12000014: "Mega Mine (BB)" },
-      units2: {
-        4000031: "Raged Barbarian", 4000032: "Sneaky Archer", 4000033: "Boxer Giant",
-        4000034: "Beta Minion", 4000035: "Bomber", 4000036: "Baby Dragon (BB)",
-        4000037: "Cannon Cart", 4000038: "Drop Ship", 4000041: "Power P.E.K.K.A", 4000042: "Night Witch"
-      }
+      units2: { 4000031: "Raged Barbarian", 4000032: "Sneaky Archer", 4000033: "Boxer Giant", 4000034: "Beta Minion", 4000035: "Bomber", 4000036: "Baby Dragon (BB)", 4000037: "Cannon Cart", 4000038: "Drop Ship", 4000041: "Power P.E.K.K.A", 4000042: "Night Witch" }
     };
 
     function resolveEntityName(group, id) {
@@ -635,9 +371,6 @@
       return `#${id}`;
     }
 
-    // =========================================================================
-    // 2. PRELOADED REAL VILLAGE DATA (#L2RPGLU2U "rồng đi lạc")
-    // =========================================================================
     const PRELOADED_API_JSON = {
       tag: "#L2RPGLU2U", name: "rồng đi lạc", townHallLevel: 17, townHallWeaponLevel: 1,
       expLevel: 145, trophies: 48, bestTrophies: 3660, warStars: 348,
@@ -775,126 +508,57 @@
       ]
     };
 
-    const DEFAULT_MANUAL = {
-      sleep_start: "01:00",
-      sleep_end: "07:00",
-      time_boost_pct: 0,
-      event_deadline: "",
-      inventory_note: ""
-    };
+    const DEFAULT_MANUAL = { sleep_start: "01:00", sleep_end: "07:00", time_boost_pct: 0, event_deadline: "", inventory_note: "" };
+    const DEFAULT_NOTIF_SETTINGS = { enabled: true, defaultLeadMin: 5, alsoNotifyAtZero: true, soundEnabled: true, useHelperEta: false, defaultNote: "Vào game kiểm tra nâng cấp kế tiếp" };
 
-    const DEFAULT_NOTIF_SETTINGS = {
-      enabled: true,
-      defaultLeadMin: 5,
-      alsoNotifyAtZero: true,
-      soundEnabled: true,
-      useHelperEta: false,
-      defaultNote: "Vào game kiểm tra nâng cấp kế tiếp"
-    };
-
-    // =========================================================================
-    // 3. STATE & PERSISTENCE (v0.2.2)
-    // =========================================================================
-    const STORAGE_KEY = 'my_laziness_v022_state';
+    const STORAGE_KEY = 'my_laziness_v023_state';
     const KEY_THEME = 'ml_theme';
     const KEY_SORT = 'ml_sort_mode';
     const KEY_CUSTOM_TOTALS = 'ml_custom_totals';
     const KEY_TASK_TRACKER = 'ml_task_tracker';
+    const KEY_SHOW_PROGRESS_BAR = 'ml_show_progress_bar';
     const TZ = 'Asia/Ho_Chi_Minh';
 
     let state = {
-      seeded: false,
-      villages: [],
-      activeId: null,
-      rulePacks: [],
-      notifSettings: { ...DEFAULT_NOTIF_SETTINGS },
-      taskPrefs: {},
-      sentNotificationKeys: {},
-      notifLogs: [],
-      customTotals: {},     // { [stableKey]: totalSec }
-      taskTracker: {},      // { [stableKey]: { villageTag, cat, dataId, lvl, firstSeenTs, maxTotalSec, lastFinishEpoch } }
-      sortMode: 'soonest',  // 'soonest' | 'helper_soonest' | 'longest' | 'group' | 'raw'
-      progressMode: 'smart', // 'smart' | 'snapshot'
-      catFilter: 'all',     // 'all' | 'home' | 'builders' | 'heroes' | 'labpet' | 'bb'
-      showProgressExplainer: true,
-      openDurPopoverKey: null,
-      activeTab: 'progress',
-      armySubTab: 'heroes',
-      ganttZoomHours: 48,
-      ganttShowBB: true,
-      bldgSearch: '',
-      bldgFilter: 'all',
-      eqFilter: 'owned',
-      calcInput: '2d 4h 30m',
-      calcStartMode: 'now',
-      calcApplyBoost: true,
-      aiOpts: { includeBB: false, includeHeroes: true },
-      sharedPayload: null
+      seeded: false, villages: [], activeId: null, rulePacks: [],
+      notifSettings: { ...DEFAULT_NOTIF_SETTINGS }, taskPrefs: {}, sentNotificationKeys: {}, notifLogs: [],
+      customTotals: {}, taskTracker: {}, sortMode: 'soonest', progressMode: 'smart', catFilter: 'all',
+      showProgressBar: false,
+      showProgressExplainer: true, openDurPopoverKey: null, activeTab: 'progress', armySubTab: 'heroes',
+      ganttZoomHours: 48, ganttShowBB: true, bldgSearch: '', bldgFilter: 'all', eqFilter: 'owned',
+      calcInput: '2d 4h 30m', calcStartMode: 'now', calcApplyBoost: true,
+      aiOpts: { includeBB: false, includeHeroes: true }, sharedPayload: null
     };
 
-    let lastUndoBundle = null;
-    let undoTimerRef = null;
-    let pendingResort = false;
-    let sharedAudioCtx = null;
-
-    let testNotifState = {
-      delayMode: '4',
-      sourceKey: 'default',
-      leadMinMode: 'default',
-      note: '',
-      status: 'idle',
-      totalSec: 4,
-      remSec: 0,
-      lastResultMsg: '',
-      timeoutId: null,
-      intervalId: null
-    };
+    let lastUndoBundle = null, undoTimerRef = null, pendingResort = false, sharedAudioCtx = null;
+    let testNotifState = { delayMode: '4', sourceKey: 'default', leadMinMode: 'default', note: '', status: 'idle', totalSec: 4, remSec: 0, lastResultMsg: '', timeoutId: null, intervalId: null };
 
     function getNowSec() { return Math.floor(Date.now() / 1000); }
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function normalizeTag(raw) { if (!raw) return ''; const c = String(raw).replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toUpperCase(); return c ? (c.startsWith('#') ? c : `#${c}`) : ''; }
+    function resolveVillageName(v) { if (!v) return ''; return String(v.customName || '').trim() || String(v.apiJson?.name || '').trim() || String(v.exportJson?.name || '').trim() || normalizeTag(v.tag) || 'Chưa rõ tag'; }
+    function hasHumanName(v) { return Boolean(v && (String(v.customName||'').trim() || String(v.apiJson?.name||'').trim() || String(v.exportJson?.name||'').trim())); }
+    function getActiveVillage() { return state.villages.find(v => v.id === state.activeId) || state.villages[0] || null; }
 
-    function esc(s) {
-      return String(s ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function normalizeTag(raw) {
-      if (!raw) return '';
-      const cleaned = String(raw).replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toUpperCase();
-      return cleaned ? (cleaned.startsWith('#') ? cleaned : `#${cleaned}`) : '';
-    }
-
-    function resolveVillageName(v) {
-      if (!v) return '';
-      return String(v.customName || '').trim()
-        || String(v.apiJson?.name || '').trim()
-        || String(v.exportJson?.name || '').trim()
-        || normalizeTag(v.tag)
-        || 'Chưa rõ tag';
-    }
-
-    function hasHumanName(v) {
-      return Boolean(v && (String(v.customName||'').trim() || String(v.apiJson?.name||'').trim() || String(v.exportJson?.name||'').trim()));
-    }
-
-    function getActiveVillage() {
-      return state.villages.find(v => v.id === state.activeId) || state.villages[0] || null;
-    }
-
-    // Theme Switcher
     function applyTheme(pref) {
-      const resolved = pref === 'system'
-        ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-        : (pref === 'light' ? 'light' : 'dark');
+      const resolved = pref === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (pref === 'light' ? 'light' : 'dark');
       document.documentElement.setAttribute('data-theme', resolved);
       document.documentElement.setAttribute('data-theme-pref', pref);
-      document.querySelectorAll('[data-theme-opt]').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-theme-opt') === pref);
-      });
+      document.querySelectorAll('[data-theme-opt]').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-theme-opt') === pref));
     }
-    function setThemePref(pref) {
-      try { localStorage.setItem(KEY_THEME, pref); } catch (e) {}
-      applyTheme(pref);
+    function setThemePref(pref) { try { localStorage.setItem(KEY_THEME, pref); } catch (e) {} applyTheme(pref); }
+
+    function setShowProgressBar(enabled) {
+      state.showProgressBar = Boolean(enabled);
+      if (!state.showProgressBar) state.openDurPopoverKey = null;
+      saveState();
+      renderMain();
+      showToast(
+        state.showProgressBar
+          ? 'Đã bật thanh tiến độ (%).'
+          : 'Đã tắt thanh tiến độ — chỉ hiện thời gian còn lại & ETA.',
+        'ok'
+      );
     }
 
     function saveState() {
@@ -902,45 +566,28 @@
         localStorage.setItem(KEY_SORT, state.sortMode);
         localStorage.setItem(KEY_CUSTOM_TOTALS, JSON.stringify(state.customTotals));
         localStorage.setItem(KEY_TASK_TRACKER, JSON.stringify(state.taskTracker));
+        localStorage.setItem(KEY_SHOW_PROGRESS_BAR, state.showProgressBar ? '1' : '0');
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          seeded: state.seeded,
-          villages: state.villages,
-          activeId: state.activeId,
-          rulePacks: state.rulePacks,
-          notifSettings: state.notifSettings,
-          taskPrefs: state.taskPrefs,
-          sentNotificationKeys: state.sentNotificationKeys,
-          notifLogs: state.notifLogs.slice(0, 100),
-          progressMode: state.progressMode,
-          showProgressExplainer: state.showProgressExplainer
+          seeded: state.seeded, villages: state.villages, activeId: state.activeId, rulePacks: state.rulePacks,
+          notifSettings: state.notifSettings, taskPrefs: state.taskPrefs, sentNotificationKeys: state.sentNotificationKeys,
+          notifLogs: state.notifLogs.slice(0, 100), progressMode: state.progressMode,
+          showProgressBar: state.showProgressBar, showProgressExplainer: state.showProgressExplainer
         }));
-      } catch (e) {
-        showToast('Không lưu được localStorage: ' + e.message, 'err');
-      }
+      } catch (e) { showToast('Không lưu được localStorage: ' + e.message, 'err'); }
     }
 
     function loadState() {
       try {
-        const sm = localStorage.getItem(KEY_SORT);
-        if (sm) state.sortMode = sm;
-        const ct = localStorage.getItem(KEY_CUSTOM_TOTALS);
-        if (ct) state.customTotals = JSON.parse(ct) || {};
-        const tt = localStorage.getItem(KEY_TASK_TRACKER);
-        if (tt) state.taskTracker = JSON.parse(tt) || {};
-
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('my_laziness_v02_state');
+        const sm = localStorage.getItem(KEY_SORT); if (sm) state.sortMode = sm;
+        const ct = localStorage.getItem(KEY_CUSTOM_TOTALS); if (ct) state.customTotals = JSON.parse(ct) || {};
+        const tt = localStorage.getItem(KEY_TASK_TRACKER); if (tt) state.taskTracker = JSON.parse(tt) || {};
+        const spb = localStorage.getItem(KEY_SHOW_PROGRESS_BAR);
+        if (spb !== null) state.showProgressBar = spb === '1';
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('my_laziness_v022_state') || localStorage.getItem('my_laziness_v02_state');
         if (raw) {
           const p = JSON.parse(raw);
           state.seeded = Boolean(p.seeded);
-          state.villages = Array.isArray(p.villages) ? p.villages.map(v => ({
-            ...v,
-            tag: normalizeTag(v.tag),
-            customName: v.customName || '',
-            apiJson: v.apiJson || null,
-            exportJson: v.exportJson || null,
-            manual: { ...DEFAULT_MANUAL, ...(v.manual || {}) },
-            aiEnabled: Boolean(v.aiEnabled)
-          })) : [];
+          state.villages = Array.isArray(p.villages) ? p.villages.map(v => ({ ...v, tag: normalizeTag(v.tag), customName: v.customName || '', apiJson: v.apiJson || null, exportJson: v.exportJson || null, manual: { ...DEFAULT_MANUAL, ...(v.manual || {}) }, aiEnabled: Boolean(v.aiEnabled) })) : [];
           state.activeId = p.activeId || state.villages[0]?.id || null;
           state.rulePacks = Array.isArray(p.rulePacks) ? p.rulePacks : [];
           state.notifSettings = { ...DEFAULT_NOTIF_SETTINGS, ...(p.notifSettings || {}) };
@@ -948,198 +595,64 @@
           state.sentNotificationKeys = p.sentNotificationKeys || {};
           state.notifLogs = Array.isArray(p.notifLogs) ? p.notifLogs : [];
           if (p.progressMode) state.progressMode = p.progressMode;
+          if (spb === null && p.showProgressBar !== undefined) state.showProgressBar = Boolean(p.showProgressBar);
           if (p.showProgressExplainer !== undefined) state.showProgressExplainer = Boolean(p.showProgressExplainer);
           return;
         }
       } catch (e) { console.warn('Load state error:', e); }
-
       if (!state.seeded) {
         state.seeded = true;
-        const sample = {
-          id: 'v_l2rpglu2u',
-          tag: '#L2RPGLU2U',
-          customName: '',
-          apiJson: JSON.parse(JSON.stringify(PRELOADED_API_JSON)),
-          exportJson: JSON.parse(JSON.stringify(PRELOADED_EXPORT_JSON)),
-          manual: { ...DEFAULT_MANUAL },
-          aiEnabled: false
-        };
-        state.villages = [sample];
-        state.activeId = sample.id;
-        state.rulePacks = [JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))];
-        syncTrackerFromVillage(sample);
-        saveState();
+        const sample = { id: 'v_l2rpglu2u', tag: '#L2RPGLU2U', customName: '', apiJson: JSON.parse(JSON.stringify(PRELOADED_API_JSON)), exportJson: JSON.parse(JSON.stringify(PRELOADED_EXPORT_JSON)), manual: { ...DEFAULT_MANUAL }, aiEnabled: false };
+        state.villages = [sample]; state.activeId = sample.id; state.rulePacks = [JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))];
+        syncTrackerFromVillage(sample); saveState();
       }
     }
 
     function restoreSampleVillage() {
       const existing = state.villages.find(v => normalizeTag(v.tag) === '#L2RPGLU2U');
       const vObj = existing || { id: 'v_l2rpglu2u', tag: '#L2RPGLU2U', customName: '', manual: { ...DEFAULT_MANUAL }, aiEnabled: false };
-      vObj.apiJson = JSON.parse(JSON.stringify(PRELOADED_API_JSON));
-      vObj.exportJson = JSON.parse(JSON.stringify(PRELOADED_EXPORT_JSON));
-      if (!existing) state.villages.push(vObj);
-      state.activeId = vObj.id;
-      if (!state.rulePacks.some(p => p.pack_id === PRELOADED_RULE_PACK.pack_id)) {
-        state.rulePacks.push(JSON.parse(JSON.stringify(PRELOADED_RULE_PACK)));
-      }
-      syncTrackerFromVillage(vObj);
-      saveState(); renderAll();
-      showToast('Đã khôi phục dữ liệu mẫu #L2RPGLU2U!', 'ok');
+      vObj.apiJson = JSON.parse(JSON.stringify(PRELOADED_API_JSON)); vObj.exportJson = JSON.parse(JSON.stringify(PRELOADED_EXPORT_JSON));
+      if (!existing) state.villages.push(vObj); state.activeId = vObj.id;
+      if (!state.rulePacks.some(p => p.pack_id === PRELOADED_RULE_PACK.pack_id)) state.rulePacks.push(JSON.parse(JSON.stringify(PRELOADED_RULE_PACK)));
+      syncTrackerFromVillage(vObj); saveState(); renderAll(); showToast('Đã khôi phục dữ liệu mẫu #L2RPGLU2U!', 'ok');
     }
 
-    // =========================================================================
-    // 4. TIME & ETA FORMATTING (UTC+7)
-    // =========================================================================
     function pad2(n) { return String(Math.floor(Math.max(0, n))).padStart(2, '0'); }
-    function fmtCountdown(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
-      if (d > 0) return `Còn ${d}n ${h}g ${pad2(m)}p ${pad2(r)}g`;
-      if (h > 0) return `Còn ${h}g ${pad2(m)}p ${pad2(r)}g`;
-      return `Còn ${m}p ${pad2(r)}g`;
-    }
-    function fmtShortDur(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-      return d > 0 ? `${d}n ${h}g${pad2(m)}p` : `${h}g${pad2(m)}p`;
-    }
-    function fmtAgo(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      if (s < 60) return 'vừa xong';
-      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-      if (d > 0) return `${d}n ${h}g trước`;
-      if (h > 0) return `${h}g ${m}p trước`;
-      return `${m}p trước`;
-    }
-    function getTzParts(ep) {
-      const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hour12: false
-      }).formatToParts(new Date(ep * 1000));
-      const m = {}; parts.forEach(p => m[p.type] = p.value); return m;
-    }
+    function fmtCountdown(sec) { const s = Math.max(0, Math.floor(sec)); const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; if (d > 0) return `Còn ${d}n ${h}g ${pad2(m)}p ${pad2(r)}g`; if (h > 0) return `Còn ${h}g ${pad2(m)}p ${pad2(r)}g`; return `Còn ${m}p ${pad2(r)}g`; }
+    function fmtShortDur(sec) { const s = Math.max(0, Math.floor(sec)); const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d > 0 ? `${d}n ${h}g${pad2(m)}p` : `${h}g${pad2(m)}p`; }
+    function fmtAgo(sec) { const s = Math.max(0, Math.floor(sec)); if (s < 60) return 'vừa xong'; const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); if (d > 0) return `${d}n ${h}g trước`; if (h > 0) return `${h}g ${m}p trước`; return `${m}p trước`; }
+    function getTzParts(ep) { const parts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hour12: false }).formatToParts(new Date(ep * 1000)); const m = {}; parts.forEach(p => m[p.type] = p.value); return m; }
     const WD_VI = { Sun: 'CN', Mon: 'T2', Tue: 'T3', Wed: 'T4', Thu: 'T5', Fri: 'T6', Sat: 'T7' };
-    function fmtEtaSmart(targetEp, nowSec = getNowSec()) {
-      if (!targetEp) return '--';
-      const t = getTzParts(targetEp), n = getTzParts(nowSec), tom = getTzParts(nowSec + 86400);
-      const tk = `${t.year}-${t.month}-${t.day}`, nk = `${n.year}-${n.month}-${n.day}`, tmk = `${tom.year}-${tom.month}-${tom.day}`;
-      const wd = WD_VI[t.weekday] || t.weekday;
-      if (tk === nk) return `${t.hour}:${t.minute} Hôm nay (${wd} ${t.day}/${t.month})`;
-      if (tk === tmk) return `${t.hour}:${t.minute} Ngày mai (${wd} ${t.day}/${t.month})`;
-      return `${t.hour}:${t.minute} ${wd} ${t.day}/${t.month}`;
-    }
+    function fmtEtaSmart(targetEp, nowSec = getNowSec()) { if (!targetEp) return '--'; const t = getTzParts(targetEp), n = getTzParts(nowSec), tom = getTzParts(nowSec + 86400); const tk = `${t.year}-${t.month}-${t.day}`, nk = `${n.year}-${n.month}-${n.day}`, tmk = `${tom.year}-${tom.month}-${tom.day}`; const wd = WD_VI[t.weekday] || t.weekday; if (tk === nk) return `${t.hour}:${t.minute} Hôm nay (${wd} ${t.day}/${t.month})`; if (tk === tmk) return `${t.hour}:${t.minute} Ngày mai (${wd} ${t.day}/${t.month})`; return `${t.hour}:${t.minute} ${wd} ${t.day}/${t.month}`; }
     function fmtClockTime(ep) { const t = getTzParts(ep); return `${t.hour}:${t.minute} ${t.day}/${t.month}`; }
     function fmtFullTime(ep) { const t = getTzParts(ep); return `${t.hour}:${t.minute}:${t.second} ${t.day}/${t.month}/${t.year}`; }
-    function isInSleepWindow(ep, sleepStart = '01:00', sleepEnd = '07:00') {
-      if (!ep || !sleepStart || !sleepEnd) return false;
-      const p = getTzParts(ep);
-      const cur = Number(p.hour) * 60 + Number(p.minute);
-      const [sh, sm] = sleepStart.split(':').map(Number);
-      const [eh, em] = sleepEnd.split(':').map(Number);
-      const s = sh * 60 + (sm || 0), e = eh * 60 + (em || 0);
-      return s <= e ? (cur >= s && cur < e) : (cur >= s || cur < e);
-    }
-    function parseDurationStr(str) {
-      const s = String(str || '').toLowerCase();
-      let sec = 0;
-      const d = s.match(/(\d+(?:\.\d+)?)\s*(d|n|day|ngày)/); if (d) sec += Number(d[1]) * 86400;
-      const h = s.match(/(\d+(?:\.\d+)?)\s*(h|g|hr|giờ)/); if (h) sec += Number(h[1]) * 3600;
-      const m = s.match(/(\d+(?:\.\d+)?)\s*(m|p|min|phút)/); if (m) sec += Number(m[1]) * 60;
-      if (!sec && /^\d+$/.test(s.trim())) sec = Number(s.trim()) * 60;
-      return Math.max(0, Math.round(sec));
-    }
+    function isInSleepWindow(ep, sleepStart = '01:00', sleepEnd = '07:00') { if (!ep || !sleepStart || !sleepEnd) return false; const p = getTzParts(ep); const cur = Number(p.hour) * 60 + Number(p.minute); const [sh, sm] = sleepStart.split(':').map(Number); const [eh, em] = sleepEnd.split(':').map(Number); const s = sh * 60 + (sm || 0), e = eh * 60 + (em || 0); return s <= e ? (cur >= s && cur < e) : (cur >= s || cur < e); }
+    function parseDurationStr(str) { const s = String(str || '').toLowerCase(); let sec = 0; const d = s.match(/(\d+(?:\.\d+)?)\s*(d|n|day|ngày)/); if (d) sec += Number(d[1]) * 86400; const h = s.match(/(\d+(?:\.\d+)?)\s*(h|g|hr|giờ)/); if (h) sec += Number(h[1]) * 3600; const m = s.match(/(\d+(?:\.\d+)?)\s*(m|p|min|phút)/); if (m) sec += Number(m[1]) * 60; if (!sec && /^\d+$/.test(s.trim())) sec = Number(s.trim()) * 60; return Math.max(0, Math.round(sec)); }
 
-    // =========================================================================
-    // 5. UNIFIED ACTIVE TIMERS + 3-TIER SMART PROGRESS ENGINE
-    // =========================================================================
-    function getHelperStates(v, nowSec = getNowSec()) {
-      const exp = v?.exportJson; if (!exp) return [];
-      const ts = exp.timestamp || nowSec;
-      const elapsed = Math.max(0, nowSec - ts);
-      return (exp.helpers || []).map(h => {
-        const cd = h.helper_cooldown || 0;
-        const rem = cd - elapsed;
-        return { ...h, name: resolveEntityName('helpers', h.data), readyEpoch: ts + cd, readyInSec: Math.max(0, rem), isReady: rem <= 0 };
-      });
-    }
-
-    function estimateHelperFinishEpoch(rawFin, recurrent, helper, nowSec) {
-      if (!recurrent || !helper || rawFin <= nowSec) return rawFin;
-      const saveSec = Math.max(1, helper.lvl || 1) * 3600;
-      let fin = rawFin, t = Math.max(nowSec, helper.readyEpoch || nowSec), cycles = 0;
-      while (t < fin && cycles < 15) { fin -= saveSec; cycles++; t += 86400; }
-      return Math.max(nowSec, fin);
-    }
-
-    function getHomeBuilderHutCount(v) {
-      let sum = 0;
-      for (const b of (v?.exportJson?.buildings || [])) if (b.data === 1000015) sum += (b.cnt ?? 1);
-      return sum > 0 ? sum : 5;
-    }
+    function getHelperStates(v, nowSec = getNowSec()) { const exp = v?.exportJson; if (!exp) return []; const ts = exp.timestamp || nowSec, elapsed = Math.max(0, nowSec - ts); return (exp.helpers || []).map(h => { const cd = h.helper_cooldown || 0, rem = cd - elapsed; return { ...h, name: resolveEntityName('helpers', h.data), readyEpoch: ts + cd, readyInSec: Math.max(0, rem), isReady: rem <= 0 }; }); }
+    function estimateHelperFinishEpoch(rawFin, recurrent, helper, nowSec) { if (!recurrent || !helper || rawFin <= nowSec) return rawFin; const saveSec = Math.max(1, helper.lvl || 1) * 3600; let fin = rawFin, t = Math.max(nowSec, helper.readyEpoch || nowSec), cycles = 0; while (t < fin && cycles < 15) { fin -= saveSec; cycles++; t += 86400; } return Math.max(nowSec, fin); }
+    function getHomeBuilderHutCount(v) { let sum = 0; for (const b of (v?.exportJson?.buildings || [])) if (b.data === 1000015) sum += (b.cnt ?? 1); return sum > 0 ? sum : 5; }
 
     function extractActiveTimers(v, nowSec = getNowSec()) {
       if (!v || !v.exportJson) return [];
-      const exp = v.exportJson;
-      const ts = exp.timestamp || nowSec;
-      const vTag = normalizeTag(v.tag);
-      const vName = resolveVillageName(v);
-      const helpers = getHelperStates(v, nowSec);
-      const bHelper = helpers.find(h => h.data === 93000000) || null;
-      const lHelper = helpers.find(h => h.data === 93000001) || null;
-      const tasks = [];
-      const slotMap = {};
-      let rawIdx = 0;
-
+      const exp = v.exportJson, ts = exp.timestamp || nowSec, vTag = normalizeTag(v.tag), vName = resolveVillageName(v);
+      const helpers = getHelperStates(v, nowSec), bHelper = helpers.find(h => h.data === 93000000) || null, lHelper = helpers.find(h => h.data === 93000001) || null;
+      const tasks = [], slotMap = {}; let rawIdx = 0;
       const push = ({ stream, cat, catLabel, dataId, name, fromLvl, timerSec, gearUp, helperRecurrent }) => {
-        const gFlag = gearUp ? 'g1' : 'g0';
-        const baseSlotKey = `${cat}:${dataId}:${fromLvl}:${gFlag}`;
+        const gFlag = gearUp ? 'g1' : 'g0', baseSlotKey = `${cat}:${dataId}:${fromLvl}:${gFlag}`;
         slotMap[baseSlotKey] = (slotMap[baseSlotKey] || 0) + 1;
-        const slotIdx = slotMap[baseSlotKey];
-        const taskKey = `${vTag}::${cat}::${dataId}::${fromLvl}::${gFlag}::${slotIdx}`;
-        const snapTotal = Math.max(1, Number(timerSec) || 0);
-        const rawFinishEpoch = ts + snapTotal;
-        const rawRemSec = Math.max(0, rawFinishEpoch - nowSec);
-        const isCompleted = rawFinishEpoch <= nowSec;
-
+        const slotIdx = slotMap[baseSlotKey], taskKey = `${vTag}::${cat}::${dataId}::${fromLvl}::${gFlag}::${slotIdx}`;
+        const snapTotal = Math.max(1, Number(timerSec) || 0), rawFinishEpoch = ts + snapTotal, rawRemSec = Math.max(0, rawFinishEpoch - nowSec), isCompleted = rawFinishEpoch <= nowSec;
         let estFinishEpoch = rawFinishEpoch;
         if (helperRecurrent && !isCompleted) {
           if (stream === 'home_builder' && bHelper) estFinishEpoch = estimateHelperFinishEpoch(rawFinishEpoch, true, bHelper, nowSec);
           else if (stream === 'lab' && lHelper) estFinishEpoch = estimateHelperFinishEpoch(rawFinishEpoch, true, lHelper, nowSec);
         }
-
-        tasks.push({
-          rawIndex: rawIdx++,
-          taskKey,
-          villageId: v.id,
-          villageTag: vTag,
-          villageName: vName,
-          stream,
-          category: cat,
-          categoryLabel: catLabel,
-          dataId,
-          name,
-          fromLvl: Number(fromLvl ?? 0),
-          toLvl: Number(fromLvl ?? 0) + 1,
-          gearUp: Boolean(gearUp),
-          snapshotTs: ts,
-          snapshotTimerSec: snapTotal,
-          rawFinishEpoch,
-          rawRemSec,
-          helperRecurrent: Boolean(helperRecurrent),
-          estFinishEpoch,
-          estRemSec: Math.max(0, estFinishEpoch - nowSec),
-          isCompleted,
-          helperObj: helperRecurrent ? (stream === 'home_builder' ? bHelper : stream === 'lab' ? lHelper : null) : null
-        });
+        tasks.push({ rawIndex: rawIdx++, taskKey, villageId: v.id, villageTag: vTag, villageName: vName, stream, category: cat, categoryLabel: catLabel, dataId, name, fromLvl: Number(fromLvl ?? 0), toLvl: Number(fromLvl ?? 0) + 1, gearUp: Boolean(gearUp), snapshotTs: ts, snapshotTimerSec: snapTotal, rawFinishEpoch, rawRemSec, helperRecurrent: Boolean(helperRecurrent), estFinishEpoch, estRemSec: Math.max(0, estFinishEpoch - nowSec), isCompleted, helperObj: helperRecurrent ? (stream === 'home_builder' ? bHelper : stream === 'lab' ? lHelper : null) : null });
       };
-
       (exp.buildings || []).forEach(b => {
         if (b.timer !== undefined) push({ stream: 'home_builder', cat: 'building', catLabel: 'Công trình', dataId: b.data, name: resolveEntityName('buildings', b.data), fromLvl: b.lvl, timerSec: b.timer, gearUp: b.gear_up, helperRecurrent: b.helper_recurrent });
-        if (b.data === 1000097 && Array.isArray(b.types)) {
-          b.types.forEach(t => (t.modules || []).forEach(mod => {
-            if (mod.timer !== undefined) push({ stream: 'home_builder', cat: 'crafting', catLabel: 'Crafting', dataId: mod.data, name: `Crafting #${mod.data}`, fromLvl: mod.lvl, timerSec: mod.timer });
-          }));
-        }
+        if (b.data === 1000097 && Array.isArray(b.types)) b.types.forEach(t => (t.modules || []).forEach(mod => { if (mod.timer !== undefined) push({ stream: 'home_builder', cat: 'crafting', catLabel: 'Crafting', dataId: mod.data, name: `Crafting #${mod.data}`, fromLvl: mod.lvl, timerSec: mod.timer }); }));
       });
       (exp.traps || []).forEach(tr => { if (tr.timer !== undefined) push({ stream: 'home_builder', cat: 'trap', catLabel: 'Bẫy', dataId: tr.data, name: resolveEntityName('traps', tr.data), fromLvl: tr.lvl, timerSec: tr.timer }); });
       (exp.heroes || []).forEach(h => { if (h.timer !== undefined) push({ stream: 'home_builder', cat: 'hero', catLabel: '👑 Tướng', dataId: h.data, name: resolveEntityName('heroes', h.data), fromLvl: h.lvl, timerSec: h.timer, helperRecurrent: h.helper_recurrent }); });
@@ -1151,67 +664,26 @@
       (exp.traps2 || []).forEach(t2 => { if (t2.timer !== undefined) push({ stream: 'bb_builder', cat: 'bb_trap', catLabel: 'BB - Bẫy', dataId: t2.data, name: resolveEntityName('traps2', t2.data), fromLvl: t2.lvl, timerSec: t2.timer }); });
       (exp.heroes2 || []).forEach(h2 => { if (h2.timer !== undefined) push({ stream: 'bb_builder', cat: 'bb_hero', catLabel: 'BB - Tướng', dataId: h2.data, name: resolveEntityName('heroes2', h2.data), fromLvl: h2.lvl, timerSec: h2.timer }); });
       (exp.units2 || []).forEach(u2 => { if (u2.timer !== undefined) push({ stream: 'bb_lab', cat: 'bb_unit', catLabel: 'BB - Star Lab', dataId: u2.data, name: resolveEntityName('units2', u2.data), fromLvl: u2.lvl, timerSec: u2.timer }); });
-
       return tasks;
     }
 
-    // Tier 2 Persistent First-Seen Tracker
     function syncTrackerFromVillage(v) {
       if (!v || !v.exportJson) return;
-      const tasks = extractActiveTimers(v, v.exportJson.timestamp || getNowSec());
-      for (const t of tasks) {
+      for (const t of extractActiveTimers(v, v.exportJson.timestamp || getNowSec())) {
         const ex = state.taskTracker[t.taskKey];
-        if (!ex) {
-          state.taskTracker[t.taskKey] = {
-            villageTag: t.villageTag, cat: t.category, dataId: t.dataId, lvl: t.fromLvl,
-            firstSeenTs: t.snapshotTs,
-            maxTotalSec: t.snapshotTimerSec,
-            lastFinishEpoch: t.rawFinishEpoch
-          };
-        } else {
-          const etaDiff = Math.abs((ex.lastFinishEpoch || 0) - t.rawFinishEpoch);
-          if (etaDiff < 36 * 3600) {
-            // Same ongoing upgrade! Keep earliest firstSeenTs and largest total observed
-            ex.firstSeenTs = Math.min(ex.firstSeenTs, t.snapshotTs);
-            ex.maxTotalSec = Math.max(ex.maxTotalSec, t.rawFinishEpoch - ex.firstSeenTs, t.snapshotTimerSec);
-            ex.lastFinishEpoch = t.rawFinishEpoch;
-          } else {
-            // Different new upgrade at same level
-            state.taskTracker[t.taskKey] = {
-              villageTag: t.villageTag, cat: t.category, dataId: t.dataId, lvl: t.fromLvl,
-              firstSeenTs: t.snapshotTs,
-              maxTotalSec: t.snapshotTimerSec,
-              lastFinishEpoch: t.rawFinishEpoch
-            };
-          }
-        }
+        if (!ex) state.taskTracker[t.taskKey] = { villageTag: t.villageTag, cat: t.category, dataId: t.dataId, lvl: t.fromLvl, firstSeenTs: t.snapshotTs, maxTotalSec: t.snapshotTimerSec, lastFinishEpoch: t.rawFinishEpoch };
+        else if (Math.abs((ex.lastFinishEpoch || 0) - t.rawFinishEpoch) < 36 * 3600) { ex.firstSeenTs = Math.min(ex.firstSeenTs, t.snapshotTs); ex.maxTotalSec = Math.max(ex.maxTotalSec, t.rawFinishEpoch - ex.firstSeenTs, t.snapshotTimerSec); ex.lastFinishEpoch = t.rawFinishEpoch; }
+        else state.taskTracker[t.taskKey] = { villageTag: t.villageTag, cat: t.category, dataId: t.dataId, lvl: t.fromLvl, firstSeenTs: t.snapshotTs, maxTotalSec: t.snapshotTimerSec, lastFinishEpoch: t.rawFinishEpoch };
       }
     }
 
-    // 3-Tier Smart Progress Computation
     function computeTaskProgress(task, nowSec, tracker = state.taskTracker, customTotals = state.customTotals, mode = state.progressMode) {
-      if (task.isCompleted) {
-        return { pct: 100, tier: 'done', totalSec: task.snapshotTimerSec, sourceText: '✓ Đã xong' };
-      }
-      // Tier 1: Custom Total Duration
+      if (task.isCompleted) return { pct: 100, tier: 'done', totalSec: task.snapshotTimerSec, sourceText: '✓ Đã xong' };
       const custom = Number(customTotals[task.taskKey] || 0);
-      if (mode !== 'snapshot' && custom > 0) {
-        const elapsed = Math.max(0, custom - task.rawRemSec);
-        const pct = Math.min(99.9, Math.max(0, (elapsed / custom) * 100));
-        return { pct, tier: 'custom', totalSec: custom, sourceText: `${pct.toFixed(1)}% · Tổng TG tự nhập` };
-      }
-      // Tier 2: Persistent First-Seen Tracker (only when firstSeenTs < snapshotTs or maxTotal > snapshotTimerSec)
+      if (mode !== 'snapshot' && custom > 0) { const elapsed = Math.max(0, custom - task.rawRemSec), pct = Math.min(99.9, Math.max(0, (elapsed / custom) * 100)); return { pct, tier: 'custom', totalSec: custom, sourceText: `${pct.toFixed(1)}% · Tổng TG tự nhập` }; }
       const tr = tracker[task.taskKey];
-      if (mode !== 'snapshot' && tr && (tr.firstSeenTs < task.snapshotTs || tr.maxTotalSec > task.snapshotTimerSec)) {
-        const total = Math.max(tr.maxTotalSec, task.rawFinishEpoch - tr.firstSeenTs, task.snapshotTimerSec);
-        const elapsed = Math.max(0, total - task.rawRemSec);
-        const pct = Math.min(99.9, Math.max(0, (elapsed / total) * 100));
-        return { pct, tier: 'tracked', totalSec: total, sourceText: `${pct.toFixed(1)}% · Theo dõi từ ${fmtClockTime(tr.firstSeenTs)}` };
-      }
-      // Tier 3: Honest Snapshot Fallback
-      const total = Math.max(1, task.snapshotTimerSec);
-      const elapsed = Math.max(0, nowSec - task.snapshotTs);
-      const pct = Math.min(99.9, Math.max(0, (elapsed / total) * 100));
+      if (mode !== 'snapshot' && tr && (tr.firstSeenTs < task.snapshotTs || tr.maxTotalSec > task.snapshotTimerSec)) { const total = Math.max(tr.maxTotalSec, task.rawFinishEpoch - tr.firstSeenTs, task.snapshotTimerSec), elapsed = Math.max(0, total - task.rawRemSec), pct = Math.min(99.9, Math.max(0, (elapsed / total) * 100)); return { pct, tier: 'tracked', totalSec: total, sourceText: `${pct.toFixed(1)}% · Theo dõi từ ${fmtClockTime(tr.firstSeenTs)}` }; }
+      const total = Math.max(1, task.snapshotTimerSec), elapsed = Math.max(0, nowSec - task.snapshotTs), pct = Math.min(99.9, Math.max(0, (elapsed / total) * 100));
       return { pct, tier: 'snapshot', totalSec: total, sourceText: `${pct.toFixed(1)}% · Từ snapshot (bấm ✏️)` };
     }
 
@@ -1227,7 +699,6 @@
     }
 
     const GROUP_ORDER = { building: 1, hero: 2, unit: 3, spell: 3, siege: 3, pet: 4, trap: 5, crafting: 6, bb_building: 7, bb_hero: 7, bb_trap: 7, bb_unit: 7 };
-
     function filterAndSortTasks(tasks) {
       const filtered = tasks.filter(t => {
         if (state.catFilter === 'home') return !t.stream.startsWith('bb');
@@ -1237,111 +708,43 @@
         if (state.catFilter === 'bb') return t.stream.startsWith('bb');
         return true;
       });
-      const mode = state.sortMode || 'soonest';
-      const arr = [...filtered];
+      const mode = state.sortMode || 'soonest', arr = [...filtered];
       if (mode === 'raw') return arr.sort((a, b) => a.rawIndex - b.rawIndex);
       if (mode === 'longest') return arr.sort((a, b) => (b.rawRemSec - a.rawRemSec) || (a.rawIndex - b.rawIndex));
-      if (mode === 'helper_soonest') return arr.sort((a, b) => {
-        if (a.isCompleted !== b.isCompleted) return a.isCompleted ? -1 : 1;
-        return (a.estFinishEpoch - b.estFinishEpoch) || (a.rawIndex - b.rawIndex);
-      });
-      if (mode === 'group') return arr.sort((a, b) => {
-        const ga = GROUP_ORDER[a.category] || 9, gb = GROUP_ORDER[b.category] || 9;
-        if (ga !== gb) return ga - gb;
-        if (a.isCompleted !== b.isCompleted) return a.isCompleted ? -1 : 1;
-        return (a.rawFinishEpoch - b.rawFinishEpoch) || (a.rawIndex - b.rawIndex);
-      });
-      // Default: soonest
-      return arr.sort((a, b) => {
-        if (a.isCompleted !== b.isCompleted) return a.isCompleted ? -1 : 1;
-        return (a.rawFinishEpoch - b.rawFinishEpoch) || (a.rawIndex - b.rawIndex);
-      });
+      if (mode === 'helper_soonest') return arr.sort((a, b) => { if (a.isCompleted !== b.isCompleted) return a.isCompleted ? -1 : 1; return (a.estFinishEpoch - b.estFinishEpoch) || (a.rawIndex - b.rawIndex); });
+      if (mode === 'group') return arr.sort((a, b) => { const ga = GROUP_ORDER[a.category] || 9, gb = GROUP_ORDER[b.category] || 9; if (ga !== gb) return ga - gb; if (a.isCompleted !== b.isCompleted) return a.isCompleted ? -1 : 1; return (a.rawFinishEpoch - b.rawFinishEpoch) || (a.rawIndex - b.rawIndex); });
+      return arr.sort((a, b) => { if (a.isCompleted !== b.isCompleted) return a.isCompleted ? -1 : 1; return (a.rawFinishEpoch - b.rawFinishEpoch) || (a.rawIndex - b.rawIndex); });
     }
 
-    // Inline Custom Total Duration Editor
-    function toggleDurPopover(taskKey) {
-      state.openDurPopoverKey = state.openDurPopoverKey === taskKey ? null : taskKey;
-      renderMain();
-    }
-    function applyDurPreset(taskKey, totalSec) {
-      state.customTotals[taskKey] = totalSec;
-      state.openDurPopoverKey = null;
-      saveState(); renderMain();
-      showToast('Đã lưu tổng thời gian nâng cấp!', 'ok');
-    }
+    function toggleDurPopover(taskKey) { state.openDurPopoverKey = state.openDurPopoverKey === taskKey ? null : taskKey; renderMain(); }
+    function applyDurPreset(taskKey, totalSec) { state.customTotals[taskKey] = totalSec; state.openDurPopoverKey = null; saveState(); renderMain(); showToast('Đã lưu tổng thời gian nâng cấp!', 'ok'); }
     function saveDurFromInputs(taskKey) {
-      const d = Number(document.getElementById('dp-d')?.value || 0);
-      const h = Number(document.getElementById('dp-h')?.value || 0);
-      const m = Number(document.getElementById('dp-m')?.value || 0);
-      const pctInput = document.getElementById('dp-pct')?.value;
-      const v = getActiveVillage();
-      const task = v ? extractActiveTimers(v, getNowSec()).find(x => x.taskKey === taskKey) : null;
-
+      const d = Number(document.getElementById('dp-d')?.value || 0), h = Number(document.getElementById('dp-h')?.value || 0), m = Number(document.getElementById('dp-m')?.value || 0), pctInput = document.getElementById('dp-pct')?.value;
+      const v = getActiveVillage(), task = v ? extractActiveTimers(v, getNowSec()).find(x => x.taskKey === taskKey) : null;
       let totalSec = Math.round(d * 86400 + h * 3600 + m * 60);
-      if (pctInput !== '' && pctInput !== undefined && task) {
-        const pct = Math.max(0, Math.min(99, Number(pctInput)));
-        totalSec = Math.round(task.rawRemSec / (1 - pct / 100));
-      }
+      if (pctInput !== '' && pctInput !== undefined && task) { const pct = Math.max(0, Math.min(99, Number(pctInput))); totalSec = Math.round(task.rawRemSec / (1 - pct / 100)); }
       if (totalSec <= 0) { showToast('Vui lòng nhập thời lượng > 0 hoặc % từ 0–99.', 'warn'); return; }
-      state.customTotals[taskKey] = totalSec;
-      state.openDurPopoverKey = null;
-      saveState(); renderMain();
-      showToast('Đã cập nhật tổng thời gian tùy chỉnh!', 'ok');
+      state.customTotals[taskKey] = totalSec; state.openDurPopoverKey = null; saveState(); renderMain(); showToast('Đã cập nhật tổng thời gian tùy chỉnh!', 'ok');
     }
-    function clearCustomDur(taskKey) {
-      delete state.customTotals[taskKey];
-      state.openDurPopoverKey = null;
-      saveState(); renderMain();
-      showToast('Đã chuyển về chế độ tự động (Tracker/Snapshot).', 'ok');
-    }
+    function clearCustomDur(taskKey) { delete state.customTotals[taskKey]; state.openDurPopoverKey = null; saveState(); renderMain(); showToast('Đã chuyển về chế độ tự động (Tracker/Snapshot).', 'ok'); }
 
-    // =========================================================================
-    // 6. IMPORT ENGINE (ORDER-INDEPENDENT)
-    // =========================================================================
-    function detectJsonType(obj) {
-      if (!obj || typeof obj !== 'object') return 'unknown';
-      const hasExp = ('buildings' in obj) || ('helpers' in obj) || ('timestamp' in obj && 'units' in obj);
-      const hasApi = ('townHallLevel' in obj) || ('achievements' in obj) || ('heroEquipment' in obj) || ('clan' in obj);
-      if (hasExp && !hasApi) return 'export';
-      if (hasApi && !hasExp) return 'api';
-      return 'unknown';
-    }
+    function detectJsonType(obj) { if (!obj || typeof obj !== 'object') return 'unknown'; const hasExp = ('buildings' in obj) || ('helpers' in obj) || ('timestamp' in obj && 'units' in obj), hasApi = ('townHallLevel' in obj) || ('achievements' in obj) || ('heroEquipment' in obj) || ('clan' in obj); if (hasExp && !hasApi) return 'export'; if (hasApi && !hasExp) return 'api'; return 'unknown'; }
     function importJsonIntoVillage(intended, parsed, sourceLabel = '') {
       if (!parsed || typeof parsed !== 'object') throw new Error('JSON không hợp lệ.');
-      const det = detectJsonType(parsed);
-      let finalType = intended === 'auto' ? det : intended;
+      const det = detectJsonType(parsed); let finalType = intended === 'auto' ? det : intended;
       if (finalType === 'unknown') throw new Error('Không nhận diện được định dạng JSON.');
-      if (intended !== 'auto' && det !== 'unknown' && det !== intended) {
-        finalType = det;
-        showToast(`Đã tự nhận diện đúng loại ${det === 'export' ? 'Data Export' : 'Developer API'}!`, 'warn');
-      }
-      const tag = normalizeTag(parsed.tag);
-      if (!tag) throw new Error('Thiếu trường "tag" trong JSON.');
-      let v = state.villages.find(x => normalizeTag(x.tag) === tag);
-      let isNew = false;
-      if (!v) {
-        isNew = true;
-        v = { id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), tag, customName: '', apiJson: null, exportJson: null, manual: { ...DEFAULT_MANUAL }, aiEnabled: false };
-        state.villages.push(v);
-      }
-      if (finalType === 'api') v.apiJson = parsed;
-      else { v.exportJson = parsed; syncTrackerFromVillage(v); }
-      state.activeId = v.id;
-      saveState(); renderAll();
+      if (intended !== 'auto' && det !== 'unknown' && det !== intended) { finalType = det; showToast(`Đã tự nhận diện đúng loại ${det === 'export' ? 'Data Export' : 'Developer API'}!`, 'warn'); }
+      const tag = normalizeTag(parsed.tag); if (!tag) throw new Error('Thiếu trường "tag" trong JSON.');
+      let v = state.villages.find(x => normalizeTag(x.tag) === tag), isNew = false;
+      if (!v) { isNew = true; v = { id: 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), tag, customName: '', apiJson: null, exportJson: null, manual: { ...DEFAULT_MANUAL }, aiEnabled: false }; state.villages.push(v); }
+      if (finalType === 'api') v.apiJson = parsed; else { v.exportJson = parsed; syncTrackerFromVillage(v); }
+      state.activeId = v.id; saveState(); renderAll();
       showToast(`${isNew ? 'Đã thêm làng' : 'Đã cập nhật'} ${resolveVillageName(v)} (${tag}) từ ${finalType==='export'?'Data Export':'API'}${sourceLabel?' · '+sourceLabel:''}`, 'ok');
     }
 
-    // =========================================================================
-    // 7. RULE ENGINE (DECLARATIVE JSON, ZERO eval())
-    // =========================================================================
     function buildRuleSnap(v, nowSec = getNowSec()) {
       const exp = v?.exportJson, ts = exp?.timestamp || nowSec, el = Math.max(0, nowSec - ts);
-      const expand = (arr=[]) => arr.flatMap(it => {
-        const hasT = it.timer !== undefined;
-        const rem = hasT ? Math.max(0, it.timer - el) : 0;
-        const base = { ...it, gear_up: Boolean(it.gear_up), upgrading: hasT && rem > 0, rem_sec: rem, finish_epoch: hasT ? ts + it.timer : null };
-        return Array.from({ length: it.cnt ?? 1 }, () => ({ ...base }));
-      });
+      const expand = (arr=[]) => arr.flatMap(it => { const hasT = it.timer !== undefined, rem = hasT ? Math.max(0, it.timer - el) : 0; const base = { ...it, gear_up: Boolean(it.gear_up), upgrading: hasT && rem > 0, rem_sec: rem, finish_epoch: hasT ? ts + it.timer : null }; return Array.from({ length: it.cnt ?? 1 }, () => ({ ...base })); });
       return { tag: normalizeTag(v?.tag), now_sec: nowSec, buildings: expand(exp?.buildings), traps: expand(exp?.traps), units: expand(exp?.units), heroes: expand(exp?.heroes), pets: expand(exp?.pets), helpers: getHelperStates(v, nowSec), manual: v?.manual || DEFAULT_MANUAL };
     }
     function matchWhere(it, w = {}) {
@@ -1361,169 +764,84 @@
       const out = [];
       for (const r of (pack.rules || [])) {
         if (r.enabled === false) continue;
-        const p = r.params || {};
-        const tpl = (s, vars) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => vars[k] !== undefined ? String(vars[k]) : `{${k}}`);
+        const p = r.params || {}, tpl = (s, vars) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => vars[k] !== undefined ? String(vars[k]) : `{${k}}`);
         let status = 'pass', msg = r.pass_message || '';
-        if (r.type === 'entity_count') {
-          const actual = (snap[p.collection] || []).filter(it => matchWhere(it, p.where)).length;
-          const expected = p.expected ?? 0;
-          const ok = p.op === '<=' ? actual <= expected : p.op === '==' ? actual === expected : actual >= expected;
-          status = ok ? 'pass' : 'alert';
-          msg = tpl(ok ? (r.pass_message || r.message) : r.message, { actual, expected });
-        } else if (r.type === 'priority_mismatch') {
-          const col = snap[p.collection] || [];
-          const tg = col.filter(it => matchWhere(it, p.target_where));
-          const ds = col.filter(it => matchWhere(it, p.distractor_where));
-          if (tg.length && ds.length) {
-            status = 'alert';
-            const f = a => a.map(x => `${resolveEntityName(p.collection, x.data)} lv${x.lvl}${x.gear_up?' [gear_up]':''}`).join(', ');
-            msg = tpl(r.message, { targets: f(tg), distractors: f(ds) });
-          }
-        } else if (r.type === 'timer_gap') {
-          const fin = (snap[p.finish_source?.collection] || []).filter(it => it.upgrading).sort((a,b)=>a.finish_epoch-b.finish_epoch)[0];
-          const rh = (snap[p.ready_source?.collection] || []).find(it => it.data === p.ready_source?.data);
-          if (fin && rh && rh.readyInSec > 0 && (rh.readyEpoch - fin.finish_epoch) >= (p.min_gap_seconds ?? 0)) {
-            status = 'alert';
-            msg = tpl(r.message, { gap_hhmm: fmtShortDur(rh.readyEpoch - fin.finish_epoch), finish_name: resolveEntityName(p.finish_source.collection, fin.data), finish_time: fmtEtaSmart(fin.finish_epoch, snap.now_sec), ready_time: fmtEtaSmart(rh.readyEpoch, snap.now_sec) });
-          }
-        } else if (r.type === 'helper_ready') {
-          const h = snap.helpers.find(x => x.data === p.helper_data);
-          if (h?.isReady) { status = 'alert'; msg = r.message; }
-        }
+        if (r.type === 'entity_count') { const actual = (snap[p.collection] || []).filter(it => matchWhere(it, p.where)).length, expected = p.expected ?? 0; const ok = p.op === '<=' ? actual <= expected : p.op === '==' ? actual === expected : actual >= expected; status = ok ? 'pass' : 'alert'; msg = tpl(ok ? (r.pass_message || r.message) : r.message, { actual, expected }); }
+        else if (r.type === 'priority_mismatch') { const col = snap[p.collection] || [], tg = col.filter(it => matchWhere(it, p.target_where)), ds = col.filter(it => matchWhere(it, p.distractor_where)); if (tg.length && ds.length) { status = 'alert'; const f = a => a.map(x => `${resolveEntityName(p.collection, x.data)} lv${x.lvl}${x.gear_up?' [gear_up]':''}`).join(', '); msg = tpl(r.message, { targets: f(tg), distractors: f(ds) }); } }
+        else if (r.type === 'timer_gap') { const fin = (snap[p.finish_source?.collection] || []).filter(it => it.upgrading).sort((a,b)=>a.finish_epoch-b.finish_epoch)[0], rh = (snap[p.ready_source?.collection] || []).find(it => it.data === p.ready_source?.data); if (fin && rh && rh.readyInSec > 0 && (rh.readyEpoch - fin.finish_epoch) >= (p.min_gap_seconds ?? 0)) { status = 'alert'; msg = tpl(r.message, { gap_hhmm: fmtShortDur(rh.readyEpoch - fin.finish_epoch), finish_name: resolveEntityName(p.finish_source.collection, fin.data), finish_time: fmtEtaSmart(fin.finish_epoch, snap.now_sec), ready_time: fmtEtaSmart(rh.readyEpoch, snap.now_sec) }); } }
+        else if (r.type === 'helper_ready') { const h = snap.helpers.find(x => x.data === p.helper_data); if (h?.isReady) { status = 'alert'; msg = r.message; } }
         out.push({ pack_id: pack.pack_id, id: r.id, type: r.type, severity: r.severity || 'medium', status, message: msg });
       }
       return out;
     }
 
-    // =========================================================================
-    // 8. NOTIFICATIONS + DELAYED TEST (3–5s) + WEB AUDIO + .ICS
-    // =========================================================================
     function getTaskPref(k) { return state.taskPrefs[k] || { enabled: true, leadMin: null, note: '' }; }
     function setTaskPref(k, patch) { state.taskPrefs[k] = { ...getTaskPref(k), ...patch }; saveState(); updateBadges(); }
-    function getEffLead(k) {
-      const p = getTaskPref(k);
-      return (p.leadMin !== null && p.leadMin !== undefined && p.leadMin !== '') ? Math.max(0, Math.min(1440, Number(p.leadMin))) : Number(state.notifSettings.defaultLeadMin ?? 5);
-    }
+    function getEffLead(k) { const p = getTaskPref(k); return (p.leadMin !== null && p.leadMin !== undefined && p.leadMin !== '') ? Math.max(0, Math.min(1440, Number(p.leadMin))) : Number(state.notifSettings.defaultLeadMin ?? 5); }
     function getTaskFin(t) { return state.notifSettings.useHelperEta ? t.estFinishEpoch : t.rawFinishEpoch; }
-
-    function primeAudio() {
-      if (!state.notifSettings.soundEnabled) return;
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!sharedAudioCtx) sharedAudioCtx = new AC();
-        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(()=>{});
-      } catch (e) {}
-    }
-    function playChime() {
-      if (!state.notifSettings.soundEnabled) return;
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        const ctx = sharedAudioCtx || new AC(); sharedAudioCtx = ctx;
-        if (ctx.state === 'suspended') ctx.resume().catch(()=>{});
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99].forEach((f, i) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.1);
-          g.gain.setValueAtTime(0.001, now + i * 0.1);
-          g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.1 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.34);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.36);
-        });
-      } catch (e) {}
-    }
+    function primeAudio() { if (!state.notifSettings.soundEnabled) return; try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!sharedAudioCtx) sharedAudioCtx = new AC(); if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(()=>{}); } catch (e) {} }
+    function playChime() { if (!state.notifSettings.soundEnabled) return; try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = sharedAudioCtx || new AC(); sharedAudioCtx = ctx; if (ctx.state === 'suspended') ctx.resume().catch(()=>{}); const now = ctx.currentTime; [523.25, 659.25, 783.99].forEach((f, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.1); g.gain.setValueAtTime(0.001, now + i * 0.1); g.gain.exponentialRampToValueAtTime(0.11, now + i * 0.1 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 0.34); o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.1); o.stop(now + i * 0.1 + 0.36); }); } catch (e) {} }
 
     function getTestInfo() {
-      const v = getActiveVillage(), nowSec = getNowSec();
-      const tasks = v ? extractActiveTimers(v, nowSec) : [];
+      const v = getActiveVillage(), nowSec = getNowSec(), tasks = v ? extractActiveTimers(v, nowSec) : [];
       let task = testNotifState.sourceKey !== 'default' ? tasks.find(t => t.taskKey === testNotifState.sourceKey) : null;
-      if (!task) {
-        task = { taskKey: 'mock_test', villageTag: v?.tag || '#TEST', villageName: resolveVillageName(v) || 'Làng test', name: 'Archer Tower', fromLvl: 19, toLvl: 20, rawFinishEpoch: nowSec + 300, estFinishEpoch: nowSec + 300 };
-      }
+      if (!task) task = { taskKey: 'mock_test', villageTag: v?.tag || '#TEST', villageName: resolveVillageName(v) || 'Làng test', name: 'Archer Tower', fromLvl: 19, toLvl: 20, rawFinishEpoch: nowSec + 300, estFinishEpoch: nowSec + 300 };
       const lm = testNotifState.leadMinMode === 'default' ? Number(state.notifSettings.defaultLeadMin ?? 5) : Number(testNotifState.leadMinMode);
       const note = String(testNotifState.note !== '' ? testNotifState.note : (state.notifSettings.defaultNote || '')).trim();
-      const title = lm === 0
-        ? `[TEST] ✅ [${task.villageName}] Đã hoàn thành: ${task.name} (Lv.${task.fromLvl} → ${task.toLvl})`
-        : `[TEST] 🔔 [${task.villageName}] Sắp xong sau ${lm}p: ${task.name} (Lv.${task.fromLvl} → ${task.toLvl})`;
+      const title = lm === 0 ? `[TEST] ✅ [${task.villageName}] Đã hoàn thành: ${task.name} (Lv.${task.fromLvl} → ${task.toLvl})` : `[TEST] 🔔 [${task.villageName}] Sắp xong sau ${lm}p: ${task.name} (Lv.${task.fromLvl} → ${task.toLvl})`;
       const body = `Làng: ${task.villageName} (${task.villageTag}) • ETA: ${fmtEtaSmart(getTaskFin(task), nowSec)}${note ? ' • 📝 ' + note : ''}`;
       return { task, lm, note, title, body };
     }
 
     function startDelayedTestNotification() {
-      cancelDelayedTest(true);
-      primeAudio();
-      if ('Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission().then(updateBadges).catch(()=>{});
-      }
+      cancelDelayedTest(true); primeAudio();
+      if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().then(updateBadges).catch(()=>{});
       const delaySec = testNotifState.delayMode === 'random' ? (Math.floor(Math.random() * 3) + 3) : Number(testNotifState.delayMode || 4);
-      testNotifState.totalSec = delaySec;
-      testNotifState.remSec = delaySec;
-      testNotifState.status = 'counting';
-      testNotifState.lastResultMsg = '';
+      testNotifState.totalSec = delaySec; testNotifState.remSec = delaySec; testNotifState.status = 'counting'; testNotifState.lastResultMsg = '';
       if (state.activeTab !== 'notifications') switchTab('notifications'); else renderMain();
       const startMs = Date.now(), endMs = startMs + delaySec * 1000;
       testNotifState.intervalId = setInterval(() => {
-        const left = Math.max(0, Math.ceil((endMs - Date.now()) / 1000));
-        testNotifState.remSec = left;
-        const txt = document.getElementById('test-cd-text');
-        const bar = document.getElementById('test-cd-bar');
+        const left = Math.max(0, Math.ceil((endMs - Date.now()) / 1000)); testNotifState.remSec = left;
+        const txt = document.getElementById('test-cd-text'), bar = document.getElementById('test-cd-bar');
         if (txt) txt.textContent = `Đang chờ gửi thông báo sau ${left}s... Hãy chuyển tab hoặc thu nhỏ trình duyệt ngay!`;
         if (bar) bar.style.width = `${Math.min(100, ((Date.now() - startMs) / (delaySec * 1000)) * 100)}%`;
       }, 150);
       testNotifState.timeoutId = setTimeout(() => {
-        clearInterval(testNotifState.intervalId);
-        testNotifState.timeoutId = null; testNotifState.intervalId = null;
-        const info = getTestInfo();
-        let osSent = false;
-        if ('Notification' in window && Notification.permission === 'granted') {
-          try { new Notification(info.title, { body: info.body, tag: 'ml-test-' + Date.now() }); osSent = true; } catch (e) {}
-        }
-        playChime();
-        showToast(`${info.title}${info.note ? ' — ' + info.note : ''}`, osSent ? 'ok' : 'warn', 6500);
+        clearInterval(testNotifState.intervalId); testNotifState.timeoutId = null; testNotifState.intervalId = null;
+        const info = getTestInfo(); let osSent = false;
+        if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(info.title, { body: info.body, tag: 'ml-test-' + Date.now() }); osSent = true; } catch (e) {} }
+        playChime(); showToast(`${info.title}${info.note ? ' — ' + info.note : ''}`, osSent ? 'ok' : 'warn', 6500);
         state.notifLogs.unshift({ id: 'nl_t_' + Date.now(), ts: getNowSec(), title: info.title, body: info.body, read: false, isTest: true });
         if (state.notifLogs.length > 100) state.notifLogs.length = 100;
         testNotifState.status = 'sent';
         testNotifState.lastResultMsg = `Đã gửi lúc ${fmtFullTime(getNowSec()).slice(0,8)} (${osSent ? 'Browser/OS + In-app + Chuông' : 'In-app Toast + Chuông — chưa cấp quyền OS hoặc đang trong iframe'}).`;
-        saveState(); updateBadges();
-        if (state.activeTab === 'notifications') renderMain();
+        saveState(); updateBadges(); if (state.activeTab === 'notifications') renderMain();
       }, delaySec * 1000);
     }
 
     function cancelDelayedTest(silent = false) {
       if (testNotifState.timeoutId) { clearTimeout(testNotifState.timeoutId); testNotifState.timeoutId = null; }
       if (testNotifState.intervalId) { clearInterval(testNotifState.intervalId); testNotifState.intervalId = null; }
-      if (testNotifState.status === 'counting') {
-        testNotifState.status = 'cancelled';
-        if (!silent) { showToast('Đã hủy test thông báo.', 'warn'); if (state.activeTab === 'notifications') renderMain(); }
-      }
+      if (testNotifState.status === 'counting') { testNotifState.status = 'cancelled'; if (!silent) { showToast('Đã hủy test thông báo.', 'warn'); if (state.activeTab === 'notifications') renderMain(); } }
     }
 
     function checkAllVillagesNotifications() {
       if (!state.notifSettings.enabled) return;
-      const nowSec = getNowSec();
-      let changed = false;
+      const nowSec = getNowSec(); let changed = false;
       for (const v of state.villages) {
         for (const t of extractActiveTimers(v, nowSec)) {
           if (getTaskPref(t.taskKey).enabled === false) continue;
-          const rem = getTaskFin(t) - nowSec;
-          if (rem < -3600) continue;
-          const lead = getEffLead(t.taskKey);
-          const list = lead > 0 && state.notifSettings.alsoNotifyAtZero ? [lead, 0] : [lead];
+          const rem = getTaskFin(t) - nowSec; if (rem < -3600) continue;
+          const lead = getEffLead(t.taskKey), list = lead > 0 && state.notifSettings.alsoNotifyAtZero ? [lead, 0] : [lead];
           for (const lm of list) {
-            const key = `${t.villageTag}|${t.taskKey}|${lm}`;
-            if (state.sentNotificationKeys[key]) continue;
+            const key = `${t.villageTag}|${t.taskKey}|${lm}`; if (state.sentNotificationKeys[key]) continue;
             if (rem <= lm * 60) {
               state.sentNotificationKeys[key] = nowSec;
               const note = String(getTaskPref(t.taskKey).note || state.notifSettings.defaultNote || '').trim();
               const title = lm === 0 ? `✅ [${t.villageName}] Đã xong: ${t.name} (${t.fromLvl}→${t.toLvl})` : `🔔 [${t.villageName}] Còn ${lm}p: ${t.name} (${t.fromLvl}→${t.toLvl})`;
               const body = `Làng: ${t.villageName} (${t.villageTag}) • ETA: ${fmtEtaSmart(getTaskFin(t))}${note ? ' • 📝 ' + note : ''}`;
-              if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification(title, { body, tag: key }); } catch (e) {}
-              }
-              playChime();
-              showToast(`${title}${note ? ' — ' + note : ''}`, lm === 0 ? 'ok' : 'warn', 6000);
+              if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, tag: key }); } catch (e) {} }
+              playChime(); showToast(`${title}${note ? ' — ' + note : ''}`, lm === 0 ? 'ok' : 'warn', 6000);
               state.notifLogs.unshift({ id: 'nl_' + Date.now() + Math.random(), ts: nowSec, title, body, read: false, isTest: false });
               changed = true;
             }
@@ -1535,168 +853,76 @@
 
     function exportTasksIcs(tasks, filename = 'my-laziness.ics') {
       const toIcs = ep => { const d = new Date(ep * 1000); return `${d.getUTCFullYear()}${pad2(d.getUTCMonth()+1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`; };
-      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My laziness v0.2.2//VI'];
+      const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//My laziness v0.2.3//VI'];
       tasks.forEach(t => {
         const ep = getTaskFin(t); if (ep <= getNowSec() - 3600) return;
         const note = String(getTaskPref(t.taskKey).note || state.notifSettings.defaultNote || '').trim();
         lines.push('BEGIN:VEVENT', `UID:${t.taskKey.replace(/[^a-zA-Z0-9_-]/g,'_')}@mylaziness`, `DTSTAMP:${toIcs(getNowSec())}`, `DTSTART:${toIcs(ep)}`, `DTEND:${toIcs(ep+300)}`, `SUMMARY:[${t.villageName}] ${t.name} (${t.fromLvl}->${t.toLvl})`, `DESCRIPTION:${note.replace(/\n/g,' ')}`, 'BEGIN:VALARM', `TRIGGER:-PT${getEffLead(t.taskKey)}M`, 'ACTION:DISPLAY', `DESCRIPTION:${t.name} sap xong!`, 'END:VALARM', 'END:VEVENT');
       });
-      lines.push('END:VCALENDAR');
-      downloadFile(filename, lines.join('\r\n'), 'text/calendar;charset=utf-8');
+      lines.push('END:VCALENDAR'); downloadFile(filename, lines.join('\r\n'), 'text/calendar;charset=utf-8');
     }
 
     function updateBadges() {
       const unread = state.notifLogs.filter(l => !l.read).length;
-      ['header-unread-badge', 'tab-unread-badge'].forEach(id => {
-        const el = document.getElementById(id); if (!el) return;
-        el.textContent = unread > 99 ? '99+' : String(unread);
-        el.classList.toggle('hidden', unread === 0);
-      });
+      ['header-unread-badge', 'tab-unread-badge'].forEach(id => { const el = document.getElementById(id); if (!el) return; el.textContent = unread > 99 ? '99+' : String(unread); el.classList.toggle('hidden', unread === 0); });
     }
 
-    // =========================================================================
-    // 9. DELETE VILLAGE WITH UNDO & UI HELPERS
-    // =========================================================================
     function openDeleteVillageModal(vid) {
       const v = state.villages.find(x => x.id === vid); if (!v) return;
       const vTag = normalizeTag(v.tag), scoped = state.rulePacks.filter(p => normalizeTag(p.village_scope) === vTag);
-      openModal(`
-        <div class="flex-col gap-3">
-          <h3 style="margin:0;font-size:16px;">🗑️ Xác nhận xóa làng</h3>
-          <p style="margin:0;font-size:13px;color:var(--text-2);">Bạn sắp xóa làng <strong>${esc(resolveVillageName(v))}</strong> (<code class="mono">${esc(vTag)}</code>).</p>
-          ${scoped.length ? `<label class="flex items-center gap-2" style="font-size:12px;"><input type="checkbox" id="del-scoped-cb" checked /> Xóa luôn ${scoped.length} gói Rule gắn riêng với ${esc(vTag)}</label>` : ''}
-          <div class="flex justify-end gap-2" style="margin-top:8px;">
-            <button class="btn" onclick="closeModal()">Hủy</button>
-            <button class="btn btn-danger" onclick="confirmDeleteVillage('${esc(vid)}')">Xóa vĩnh viễn</button>
-          </div>
-        </div>
-      `);
+      openModal(`<div class="flex-col gap-3"><h3 style="margin:0;font-size:16px;">🗑️ Xác nhận xóa làng</h3><p style="margin:0;font-size:13px;color:var(--text-2);">Bạn sắp xóa làng <strong>${esc(resolveVillageName(v))}</strong> (<code class="mono">${esc(vTag)}</code>).</p>${scoped.length ? `<label class="flex items-center gap-2" style="font-size:12px;"><input type="checkbox" id="del-scoped-cb" checked /> Xóa luôn ${scoped.length} gói Rule gắn riêng với ${esc(vTag)}</label>` : ''}<div class="flex justify-end gap-2" style="margin-top:8px;"><button class="btn" onclick="closeModal()">Hủy</button><button class="btn btn-danger" onclick="confirmDeleteVillage('${esc(vid)}')">Xóa vĩnh viễn</button></div></div>`);
     }
     function confirmDeleteVillage(vid) {
       const idx = state.villages.findIndex(x => x.id === vid); if (idx === -1) return;
-      const v = state.villages[idx], vTag = normalizeTag(v.tag);
-      const rmRules = document.getElementById('del-scoped-cb')?.checked ?? true;
-      const removedRules = [];
+      const v = state.villages[idx], vTag = normalizeTag(v.tag), rmRules = document.getElementById('del-scoped-cb')?.checked ?? true, removedRules = [];
       if (rmRules) state.rulePacks = state.rulePacks.filter(p => { if (normalizeTag(p.village_scope) === vTag) { removedRules.push(p); return false; } return true; });
-      state.villages.splice(idx, 1);
-      if (state.activeId === vid) state.activeId = state.villages[0]?.id || null;
-      lastUndoBundle = { v, idx, removedRules };
-      saveState(); closeModal(); renderAll();
-      showUndoToast(`Đã xóa làng ${resolveVillageName(v)} (${vTag})`);
+      state.villages.splice(idx, 1); if (state.activeId === vid) state.activeId = state.villages[0]?.id || null;
+      lastUndoBundle = { v, idx, removedRules }; saveState(); closeModal(); renderAll(); showUndoToast(`Đã xóa làng ${resolveVillageName(v)} (${vTag})`);
     }
     function undoDelete() {
-      if (!lastUndoBundle) return;
-      const { v, idx, removedRules } = lastUndoBundle;
-      state.villages.splice(Math.min(idx, state.villages.length), 0, v);
-      state.activeId = v.id;
+      if (!lastUndoBundle) return; const { v, idx, removedRules } = lastUndoBundle;
+      state.villages.splice(Math.min(idx, state.villages.length), 0, v); state.activeId = v.id;
       removedRules.forEach(r => { if (!state.rulePacks.some(x => x.pack_id === r.pack_id)) state.rulePacks.push(r); });
-      lastUndoBundle = null; clearTimeout(undoTimerRef);
-      saveState(); renderAll(); showToast(`Đã hoàn tác làng ${resolveVillageName(v)}!`, 'ok');
+      lastUndoBundle = null; clearTimeout(undoTimerRef); saveState(); renderAll(); showToast(`Đã hoàn tác làng ${resolveVillageName(v)}!`, 'ok');
     }
 
-    function showToast(msg, type = 'ok', ms = 3400) {
-      const stack = document.getElementById('toast-stack');
-      const el = document.createElement('div');
-      el.className = `toast ${type}`;
-      el.innerHTML = `<span>${esc(msg)}</span>`;
-      stack.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, ms);
-    }
-    function showUndoToast(msg) {
-      const stack = document.getElementById('toast-stack');
-      const el = document.createElement('div');
-      el.className = 'toast warn';
-      el.innerHTML = `<span>${esc(msg)}</span><button class="btn btn-sm btn-amber" onclick="undoDelete();this.parentElement.remove();">Hoàn tác</button>`;
-      stack.appendChild(el);
-      clearTimeout(undoTimerRef);
-      undoTimerRef = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); lastUndoBundle = null; }, 6000);
-    }
+    function showToast(msg, type = 'ok', ms = 3400) { const stack = document.getElementById('toast-stack'), el = document.createElement('div'); el.className = `toast ${type}`; el.innerHTML = `<span>${esc(msg)}</span>`; stack.appendChild(el); setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, ms); }
+    function showUndoToast(msg) { const stack = document.getElementById('toast-stack'), el = document.createElement('div'); el.className = 'toast warn'; el.innerHTML = `<span>${esc(msg)}</span><button class="btn btn-sm btn-amber" onclick="undoDelete();this.parentElement.remove();">Hoàn tác</button>`; stack.appendChild(el); clearTimeout(undoTimerRef); undoTimerRef = setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); lastUndoBundle = null; }, 6000); }
     function openModal(html) { document.getElementById('app-modal-body').innerHTML = html; document.getElementById('app-modal').classList.add('open'); }
     function closeModal() { document.getElementById('app-modal').classList.remove('open'); }
-    function copyText(text, msg = 'Đã copy!') {
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(()=>showToast(msg)).catch(()=>fbCopy(text,msg));
-      else fbCopy(text, msg);
-    }
-    function fbCopy(text, msg) {
-      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(msg);
-    }
-    function downloadFile(name, content, mime = 'application/json;charset=utf-8') {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast(`Đã tải ${name}`);
-    }
+    function copyText(text, msg = 'Đã copy!') { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(()=>showToast(msg)).catch(()=>fbCopy(text,msg)); else fbCopy(text, msg); }
+    function fbCopy(text, msg) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast(msg); }
+    function downloadFile(name, content, mime = 'application/json;charset=utf-8') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); showToast(`Đã tải ${name}`); }
 
-    // Safe-input lock for re-sorting
-    function isFocusInsideActiveGrid() {
-      const grid = document.getElementById('active-timers-grid');
-      const ae = document.activeElement;
-      return Boolean(grid && ae && grid.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
-    }
-    function requestSortChange(mode) {
-      state.sortMode = mode;
-      saveState();
-      if (isFocusInsideActiveGrid()) {
-        pendingResort = true;
-        const p = document.getElementById('sort-lock-pill');
-        if (p) p.classList.remove('hidden');
-        return;
-      }
-      pendingResort = false;
-      renderMain();
-    }
-    function flushPendingResort() {
-      if (pendingResort && !isFocusInsideActiveGrid()) {
-        pendingResort = false;
-        renderMain();
-      }
-    }
+    function isFocusInsideActiveGrid() { const grid = document.getElementById('active-timers-grid'), ae = document.activeElement; return Boolean(grid && ae && grid.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')); }
+    function requestSortChange(mode) { state.sortMode = mode; saveState(); if (isFocusInsideActiveGrid()) { pendingResort = true; const p = document.getElementById('sort-lock-pill'); if (p) p.classList.remove('hidden'); return; } pendingResort = false; renderMain(); }
+    function flushPendingResort() { if (pendingResort && !isFocusInsideActiveGrid()) { pendingResort = false; renderMain(); } }
 
-    // =========================================================================
-    // 10. AI BRIDGE
-    // =========================================================================
     function buildCompactAi(v, nowSec = getNowSec()) {
-      const tasks = filterAndSortTasks(extractActiveTimers(v, nowSec));
-      const m = v.manual || DEFAULT_MANUAL;
-      const lines = [
-        `village: "${resolveVillageName(v)} (${normalizeTag(v.tag)}) | TH${v.apiJson?.townHallLevel??'?'} | now: ${fmtFullTime(nowSec)}"`,
-        `manual: "boost=${m.time_boost_pct||0}%, sleep=${m.sleep_start}-${m.sleep_end}, deadline=${m.event_deadline||'none'}"`,
-        `\nactive_timers (${tasks.length}, sorted: ${state.sortMode}):`
-      ];
+      const tasks = filterAndSortTasks(extractActiveTimers(v, nowSec)), m = v.manual || DEFAULT_MANUAL;
+      const lines = [`village: "${resolveVillageName(v)} (${normalizeTag(v.tag)}) | TH${v.apiJson?.townHallLevel??'?'} | now: ${fmtFullTime(nowSec)}"`, `manual: "boost=${m.time_boost_pct||0}%, sleep=${m.sleep_start}-${m.sleep_end}, deadline=${m.event_deadline||'none'}"`, `\nactive_timers (${tasks.length}, sorted: ${state.sortMode}):`];
       tasks.forEach(t => {
         if (!state.aiOpts.includeBB && t.stream.startsWith('bb')) return;
-        const pr = computeTaskProgress(t, nowSec);
         const note = getTaskPref(t.taskKey).note;
-        lines.push(`  - [${t.categoryLabel}] ${t.name} ${t.fromLvl}->${t.toLvl}: ${t.isCompleted?'XONG':fmtCountdown(t.rawRemSec)} | ETA ${fmtEtaSmart(t.rawFinishEpoch, nowSec)} | ${pr.pct.toFixed(1)}% (${pr.tier})${note?` | note: "${note}"`:''}`);
+        const progPart = state.showProgressBar
+          ? (() => { const pr = computeTaskProgress(t, nowSec); return ` | ${pr.pct.toFixed(1)}% (${pr.tier})`; })()
+          : '';
+        lines.push(`  - [${t.categoryLabel}] ${t.name} ${t.fromLvl}->${t.toLvl}: ${t.isCompleted?'XONG':fmtCountdown(t.rawRemSec)} | ETA ${fmtEtaSmart(t.rawFinishEpoch, nowSec)}${progPart}${note?` | note: "${note}"`:''}`);
       });
       const alerts = state.rulePacks.flatMap(p => evaluateRulePack(p, buildRuleSnap(v, nowSec))).filter(r => r.status === 'alert');
-      lines.push(`\ntriggered_rules (${alerts.length}):`);
-      alerts.forEach(a => lines.push(`  - [${a.severity}] ${a.id}: ${a.message}`));
+      lines.push(`\ntriggered_rules (${alerts.length}):`); alerts.forEach(a => lines.push(`  - [${a.severity}] ${a.id}: ${a.message}`));
       return lines.join('\n');
     }
     function syncAiBridge() {
       const v = getActiveVillage(), btn = document.getElementById('header-ai-btn'), el = document.getElementById('ai-village-context');
-      if (v?.aiEnabled) {
-        const ctx = { schema: 'coc-ai-context/v1', village: { tag: v.tag, name: resolveVillageName(v) }, summary: buildCompactAi(v) };
-        window.__COC_AI_CONTEXT__ = ctx; el.textContent = JSON.stringify(ctx);
-        btn.className = 'btn btn-sm btn-emerald'; btn.textContent = 'AI: MỞ';
-      } else {
-        window.__COC_AI_CONTEXT__ = null; el.textContent = '';
-        btn.className = 'btn btn-sm btn-danger'; btn.textContent = 'AI: KHÓA';
-      }
+      if (v?.aiEnabled) { const ctx = { schema: 'coc-ai-context/v1', village: { tag: v.tag, name: resolveVillageName(v) }, summary: buildCompactAi(v) }; window.__COC_AI_CONTEXT__ = ctx; el.textContent = JSON.stringify(ctx); btn.className = 'btn btn-sm btn-emerald'; btn.textContent = 'AI: MỞ'; }
+      else { window.__COC_AI_CONTEXT__ = null; el.textContent = ''; btn.className = 'btn btn-sm btn-danger'; btn.textContent = 'AI: KHÓA'; }
     }
 
-    // =========================================================================
-    // 11. RENDER ALL & 8 TABS
-    // =========================================================================
     function renderAll() {
-      const sel = document.getElementById('header-village-select');
-      const del = document.getElementById('header-delete-btn');
-      if (!state.villages.length) {
-        sel.innerHTML = `<option value="">(Trống)</option>`; sel.disabled = true; del.disabled = true;
-      } else {
-        sel.disabled = false; del.disabled = false;
-        sel.innerHTML = state.villages.map(v => `<option value="${esc(v.id)}" ${v.id===state.activeId?'selected':''}>${esc(resolveVillageName(v))} (${esc(v.tag)})</option>`).join('');
-      }
+      const sel = document.getElementById('header-village-select'), del = document.getElementById('header-delete-btn');
+      if (!state.villages.length) { sel.innerHTML = `<option value="">(Trống)</option>`; sel.disabled = true; del.disabled = true; }
+      else { sel.disabled = false; del.disabled = false; sel.innerHTML = state.villages.map(v => `<option value="${esc(v.id)}" ${v.id===state.activeId?'selected':''}>${esc(resolveVillageName(v))} (${esc(v.tag)})</option>`).join(''); }
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
       document.querySelectorAll('[data-theme-opt]').forEach(b => b.classList.toggle('active', b.getAttribute('data-theme-opt') === (localStorage.getItem(KEY_THEME) || 'dark')));
       updateBadges(); syncAiBridge(); renderMain();
@@ -1705,15 +931,9 @@
     function selectVillage(id) { state.activeId = id; saveState(); renderAll(); }
 
     function renderMain() {
-      const main = document.getElementById('app-main');
-      const v = getActiveVillage();
+      const main = document.getElementById('app-main'), v = getActiveVillage();
       if (!v && !['import','notifications','rules'].includes(state.activeTab)) {
-        main.innerHTML = `<div class="card" style="text-align:center;padding:42px 20px;max-width:540px;margin:28px auto;">
-          <div style="font-size:38px;">🏰</div>
-          <h2>Chưa có làng nào</h2>
-          <p style="color:var(--text-muted);font-size:13px;">Hãy nạp file JSON từ game/API hoặc khôi phục dữ liệu mẫu #L2RPGLU2U.</p>
-          <div class="flex justify-center gap-2"><button class="btn btn-primary" onclick="openQuickImportModal()">+ Nạp JSON</button><button class="btn btn-emerald" onclick="restoreSampleVillage()">Khôi phục mẫu</button></div>
-        </div>`;
+        main.innerHTML = `<div class="card" style="text-align:center;padding:42px 20px;max-width:540px;margin:28px auto;"><div style="font-size:38px;">🏰</div><h2>Chưa có làng nào</h2><p style="color:var(--text-muted);font-size:13px;">Hãy nạp file JSON từ game/API hoặc khôi phục dữ liệu mẫu #L2RPGLU2U.</p><div class="flex justify-center gap-2"><button class="btn btn-primary" onclick="openQuickImportModal()">+ Nạp JSON</button><button class="btn btn-emerald" onclick="restoreSampleVillage()">Khôi phục mẫu</button></div></div>`;
         return;
       }
       const nowSec = getNowSec();
@@ -1729,23 +949,16 @@
       }
     }
 
-    // ---------- TAB 1: TIẾN TRÌNH (v0.2.2 SORT + LIVE 3-TIER PROGRESS) ----------
     function renderTabProgress(v, nowSec) {
-      const m = v.manual || DEFAULT_MANUAL;
-      const allTasks = extractActiveTimers(v, nowSec);
-      const sortedTasks = filterAndSortTasks(allTasks);
-      const homeTasks = allTasks.filter(t => t.stream === 'home_builder');
-      const totalHuts = getHomeBuilderHutCount(v);
+      const m = v.manual || DEFAULT_MANUAL, allTasks = extractActiveTimers(v, nowSec), sortedTasks = filterAndSortTasks(allTasks);
+      const homeTasks = allTasks.filter(t => t.stream === 'home_builder'), totalHuts = getHomeBuilderHutCount(v);
       const soonestHome = [...homeTasks].sort((a,b)=>a.rawFinishEpoch-b.rawFinishEpoch)[0];
       const soonestLP = allTasks.filter(t => t.stream === 'lab' || t.stream === 'pet').sort((a,b)=>a.rawFinishEpoch-b.rawFinishEpoch)[0];
-      const helpers = getHelperStates(v, nowSec);
-      const readyHelpers = helpers.filter(h => h.isReady);
+      const helpers = getHelperStates(v, nowSec), readyHelpers = helpers.filter(h => h.isReady);
       const alerts = state.rulePacks.flatMap(p => evaluateRulePack(p, buildRuleSnap(v, nowSec))).filter(r => r.status === 'alert');
       const topUpcomingKey = sortedTasks.find(t => !t.isCompleted)?.taskKey || null;
-
       return `
         <div class="flex-col gap-4">
-          <!-- Identity Bar -->
           <div class="card flex flex-wrap items-center justify-between gap-2" style="padding:12px 16px;">
             <div class="flex items-center gap-2 flex-wrap">
               <strong style="font-size:17px;">${esc(resolveVillageName(v))}</strong>
@@ -1759,8 +972,6 @@
               <span class="badge ${v.apiJson?'badge-cyan':'badge-amber'}">API: ${v.apiJson?'✓':'Thiếu'}</span>
             </div>
           </div>
-
-          <!-- Strip "Nhìn 1 giây" -->
           <div class="grid-4">
             <div class="card" style="padding:12px;">
               <div style="font-size:10.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">🏠 Thợ chính xong sớm nhất</div>
@@ -1781,12 +992,10 @@
               <div style="font-size:11.5px;color:var(--text-muted);"><a href="javascript:void(0)" onclick="switchTab('rules')" style="color:var(--cyan);text-decoration:none;">Quản lý Rules →</a></div>
             </div>
           </div>
-
-          <!-- Active Timers Card -->
           <section class="card flex-col gap-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 style="margin:0;font-size:15px;">⏱ Thanh tiến độ đang chạy (${sortedTasks.length}/${allTasks.length})</h2>
+                <h2 style="margin:0;font-size:15px;">⏱ ${state.showProgressBar ? 'Thanh tiến độ đang chạy' : 'Nâng cấp đang chạy'} (${sortedTasks.length}/${allTasks.length})</h2>
                 <span class="badge badge-cyan mono">${homeTasks.length}/${totalHuts} thợ đang bận${homeTasks.length>totalHuts?' + Goblin':''}</span>
                 <span id="sort-lock-pill" class="badge badge-amber hidden">Tạm giữ thứ tự khi đang nhập...</span>
               </div>
@@ -1798,43 +1007,43 @@
                   <option value="group" ${state.sortMode==='group'?'selected':''}>🗂️ Theo nhóm</option>
                   <option value="raw" ${state.sortMode==='raw'?'selected':''}>📄 Thứ tự gốc JSON</option>
                 </select>
-                <div class="theme-seg">
+                <label class="flex items-center gap-1.5" style="font-size:12px;font-weight:600;cursor:pointer;padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);white-space:nowrap;" title="Bật/tắt thanh % tiến độ trên các thẻ nâng cấp">
+                  <span>Thanh tiến độ</span>
+                  <input type="checkbox" id="toggle-progress-bar" class="toggle" ${state.showProgressBar ? 'checked' : ''} onchange="setShowProgressBar(this.checked)" />
+                </label>
+                ${state.showProgressBar ? `<div class="theme-seg">
                   <button type="button" class="${state.progressMode==='smart'?'active':''}" onclick="state.progressMode='smart';saveState();renderMain();">Thông minh</button>
                   <button type="button" class="${state.progressMode==='snapshot'?'active':''}" onclick="state.progressMode='snapshot';saveState();renderMain();">Từ snapshot</button>
-                </div>
+                </div>` : ''}
                 <button class="btn btn-sm" onclick="exportTasksIcs(extractActiveTimers(getActiveVillage(), getNowSec()), '${esc(v.tag.slice(1))}.ics')">📅 Tải .ics</button>
               </div>
             </div>
-
-            <!-- Filter Pills -->
             <div class="flex flex-wrap items-center gap-1.5">
-              ${[['all','Tất cả'],['home','Làng chính'],['builders','Thợ xây'],['heroes','👑 Tướng'],['labpet','Lab & Pet'],['bb','Builder Base']].map(([k,l])=>`
-                <button type="button" class="pill-btn ${state.catFilter===k?'active':''}" onclick="state.catFilter='${k}';renderMain();">${l}</button>
-              `).join('')}
-              <button type="button" class="pill-btn" style="margin-left:auto;" onclick="state.showProgressExplainer=!state.showProgressExplainer;saveState();renderMain();">${state.showProgressExplainer?'Ẩn giải thích':'ℹ️ Về thanh tiến độ'}</button>
+              ${[['all','Tất cả'],['home','Làng chính'],['builders','Thợ xây'],['heroes','👑 Tướng'],['labpet','Lab & Pet'],['bb','Builder Base']].map(([k,l])=>`<button type="button" class="pill-btn ${state.catFilter===k?'active':''}" onclick="state.catFilter='${k}';renderMain();">${l}</button>`).join('')}
+              ${state.showProgressBar ? `<button type="button" class="pill-btn" style="margin-left:auto;" onclick="state.showProgressExplainer=!state.showProgressExplainer;saveState();renderMain();">${state.showProgressExplainer?'Ẩn giải thích':'ℹ️ Về thanh tiến độ'}</button>` : ''}
             </div>
-
-            ${state.showProgressExplainer ? `
-            <div class="sub-card" style="font-size:11.5px;color:var(--text-2);border-color:var(--cyan-bd);background:var(--cyan-bg);">
-              <strong>Vì sao thanh tiến độ hoạt động chuẩn?</strong> File <code class="mono">Data Export</code> của Supercell chỉ trả về <code class="mono">timer</code> (thời gian còn lại lúc xuất), <em>không</em> có thời gian bắt đầu. v0.2.2 dùng <strong>3 tầng tính % sống mỗi giây</strong>: (1) <strong>Tổng TG tự nhập</strong> qua nút ✏️, (2) <strong>Tracker tự nhớ</strong> mốc đầu tiên khi bạn nạp snapshot mới (không bị reset về 0%), (3) <strong>Từ snapshot</strong> khi mới có 1 lần xuất.
-            </div>` : ''}
-
-            <!-- Active Grid -->
+            ${state.showProgressBar && state.showProgressExplainer ? `<div class="sub-card" style="font-size:11.5px;color:var(--text-2);border-color:var(--cyan-bd);background:var(--cyan-bg);"><strong>Vì sao thanh tiến độ hoạt động chuẩn?</strong> File <code class="mono">Data Export</code> của Supercell chỉ trả về <code class="mono">timer</code> (thời gian còn lại lúc xuất), <em>không</em> có thời gian bắt đầu. v0.2.3 dùng <strong>3 tầng tính % sống mỗi giây</strong>: (1) <strong>Tổng TG tự nhập</strong> qua nút ✏️, (2) <strong>Tracker tự nhớ</strong> mốc đầu tiên khi bạn nạp snapshot mới (không bị reset về 0%), (3) <strong>Từ snapshot</strong> khi mới có 1 lần xuất.</div>` : ''}
             <div id="active-timers-grid" class="grid-2" onfocusout="setTimeout(flushPendingResort, 60)">
               ${sortedTasks.map((t, idx) => {
-                const pr = computeTaskProgress(t, nowSec);
-                const fillCls = getProgressFillClass(t, pr);
-                const pref = getTaskPref(t.taskKey);
-                const effLead = getEffLead(t.taskKey);
-                const trigEp = getTaskFin(t) - effLead * 60;
-                const inSleep = !t.isCompleted && isInSleepWindow(t.rawFinishEpoch, m.sleep_start, m.sleep_end);
-                const isTop = t.taskKey === topUpcomingKey;
-                const helperPct = (t.helperRecurrent && !t.isCompleted && t.estFinishEpoch < t.rawFinishEpoch && pr.totalSec > 0)
-                  ? Math.max(2, Math.min(98, ((pr.totalSec - t.estRemSec) / pr.totalSec) * 100))
-                  : null;
-                const showPop = state.openDurPopoverKey === t.taskKey;
-                const curD = Math.floor(pr.totalSec / 86400), curH = Math.floor((pr.totalSec % 86400) / 3600), curM = Math.floor((pr.totalSec % 3600) / 60);
-
+                const pref = getTaskPref(t.taskKey), effLead = getEffLead(t.taskKey);
+                const trigEp = getTaskFin(t) - effLead * 60, inSleep = !t.isCompleted && isInSleepWindow(t.rawFinishEpoch, m.sleep_start, m.sleep_end), isTop = t.taskKey === topUpcomingKey;
+                let progressBlock = '';
+                if (state.showProgressBar) {
+                  const pr = computeTaskProgress(t, nowSec), fillCls = getProgressFillClass(t, pr);
+                  const helperPct = (t.helperRecurrent && !t.isCompleted && t.estFinishEpoch < t.rawFinishEpoch && pr.totalSec > 0) ? Math.max(2, Math.min(98, ((pr.totalSec - t.estRemSec) / pr.totalSec) * 100)) : null;
+                  const showPop = state.openDurPopoverKey === t.taskKey;
+                  const curD = Math.floor(pr.totalSec / 86400), curH = Math.floor((pr.totalSec % 86400) / 3600), curM = Math.floor((pr.totalSec % 3600) / 60);
+                  progressBlock = `
+                    <div class="p-track" title="${esc(pr.sourceText)}">
+                      <div class="p-track-inner"><div data-pfill="${esc(t.taskKey)}" class="p-fill ${fillCls}" style="width:${pr.pct.toFixed(2)}%"></div></div>
+                      ${helperPct !== null ? `<div class="p-helper-marker" style="left:${helperPct.toFixed(1)}%" title="Mốc ước tính có Helper lặp"></div>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2" style="font-size:11px;">
+                      <span data-psrc="${esc(t.taskKey)}" class="mono" style="color:var(--text-muted);">${t.isCompleted?'':'<span class="live-dot"></span>'}${esc(pr.sourceText)}</span>
+                      <button type="button" class="pill-btn ${pr.tier==='custom'?'active':''}" onclick="toggleDurPopover('${esc(t.taskKey)}')">✏️ Tổng TG</button>
+                    </div>
+                    ${showPop ? `<div class="dur-popover flex-col gap-2"><div style="font-size:11px;font-weight:700;">Nhập tổng thời gian nâng cấp (để tính % chính xác):</div><div class="flex flex-wrap gap-1.5"><label style="font-size:11px;">Ngày <input id="dp-d" type="number" min="0" value="${curD}" style="width:54px;" /></label><label style="font-size:11px;">Giờ <input id="dp-h" type="number" min="0" max="23" value="${curH}" style="width:54px;" /></label><label style="font-size:11px;">Phút <input id="dp-m" type="number" min="0" max="59" value="${curM}" style="width:54px;" /></label><label style="font-size:11px;margin-left:auto;">Hoặc % hiện tại <input id="dp-pct" type="number" min="0" max="99" placeholder="vd 45" style="width:62px;" /></label></div><div class="flex flex-wrap gap-1">${[[43200,'12g'],[86400,'1n'],[129600,'1n 12g'],[172800,'2n'],[259200,'3n'],[345600,'4n'],[432000,'5n'],[604800,'7n'],[864000,'10n'],[1209600,'14n']].map(([sec,lbl])=>`<button type="button" class="pill-btn" onclick="applyDurPreset('${esc(t.taskKey)}',${sec})">${lbl}</button>`).join('')}</div><div class="flex justify-end gap-1.5"><button type="button" class="btn btn-sm" onclick="clearCustomDur('${esc(t.taskKey)}')">Dùng tự động</button><button type="button" class="btn btn-sm btn-primary" onclick="saveDurFromInputs('${esc(t.taskKey)}')">Lưu</button></div></div>` : ''}`;
+                }
                 return `
                   <div class="sub-card flex-col gap-2 ${t.isCompleted?'is-done':''} ${t.category==='hero'?'is-hero':''} ${isTop?'is-top':''}" data-task-key="${esc(t.taskKey)}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1850,60 +1059,22 @@
                         <input type="checkbox" class="toggle" ${pref.enabled!==false?'checked':''} onchange="setTaskPref('${esc(t.taskKey)}',{enabled:this.checked})" />
                       </label>
                     </div>
-
                     <div class="flex flex-wrap items-center gap-2" style="font-size:12px;">
                       <span data-cd="${esc(t.taskKey)}" class="mono" style="font-weight:800;color:${t.isCompleted?'var(--emerald)':'var(--cyan)'};">${t.isCompleted?`✓ Đã xong (${fmtAgo(nowSec-t.rawFinishEpoch)})`:fmtCountdown(t.rawRemSec)}</span>
                       <span class="badge mono">ETA: ${fmtEtaSmart(t.rawFinishEpoch, nowSec)}</span>
                       ${inSleep ? '<span class="badge badge-amber">🌙 Rơi giờ ngủ</span>' : ''}
                       ${t.helperRecurrent && t.estFinishEpoch < t.rawFinishEpoch ? `<span class="badge badge-violet mono">🔁 Helper: ~${fmtEtaSmart(t.estFinishEpoch, nowSec)}</span>` : ''}
                     </div>
-
-                    <!-- Real Live Progress Bar -->
-                    <div class="p-track" title="${esc(pr.sourceText)}">
-                      <div class="p-track-inner">
-                        <div data-pfill="${esc(t.taskKey)}" class="p-fill ${fillCls}" style="width:${pr.pct.toFixed(2)}%"></div>
-                      </div>
-                      ${helperPct !== null ? `<div class="p-helper-marker" style="left:${helperPct.toFixed(1)}%" title="Mốc ước tính có Helper lặp"></div>` : ''}
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2" style="font-size:11px;">
-                      <span data-psrc="${esc(t.taskKey)}" class="mono" style="color:var(--text-muted);">${t.isCompleted?'':'<span class="live-dot"></span>'}${esc(pr.sourceText)}</span>
-                      <button type="button" class="pill-btn ${pr.tier==='custom'?'active':''}" onclick="toggleDurPopover('${esc(t.taskKey)}')">✏️ Tổng TG</button>
-                    </div>
-
-                    ${showPop ? `
-                      <div class="dur-popover flex-col gap-2">
-                        <div style="font-size:11px;font-weight:700;">Nhập tổng thời gian nâng cấp (để tính % chính xác):</div>
-                        <div class="flex flex-wrap gap-1.5">
-                          <label style="font-size:11px;">Ngày <input id="dp-d" type="number" min="0" value="${curD}" style="width:54px;" /></label>
-                          <label style="font-size:11px;">Giờ <input id="dp-h" type="number" min="0" max="23" value="${curH}" style="width:54px;" /></label>
-                          <label style="font-size:11px;">Phút <input id="dp-m" type="number" min="0" max="59" value="${curM}" style="width:54px;" /></label>
-                          <label style="font-size:11px;margin-left:auto;">Hoặc % hiện tại <input id="dp-pct" type="number" min="0" max="99" placeholder="vd 45" style="width:62px;" /></label>
-                        </div>
-                        <div class="flex flex-wrap gap-1">
-                          ${[[43200,'12g'],[86400,'1n'],[129600,'1n 12g'],[172800,'2n'],[259200,'3n'],[345600,'4n'],[432000,'5n'],[604800,'7n'],[864000,'10n'],[1209600,'14n']].map(([sec,lbl])=>`<button type="button" class="pill-btn" onclick="applyDurPreset('${esc(t.taskKey)}',${sec})">${lbl}</button>`).join('')}
-                        </div>
-                        <div class="flex justify-end gap-1.5">
-                          <button type="button" class="btn btn-sm" onclick="clearCustomDur('${esc(t.taskKey)}')">Dùng tự động</button>
-                          <button type="button" class="btn btn-sm btn-primary" onclick="saveDurFromInputs('${esc(t.taskKey)}')">Lưu</button>
-                        </div>
-                      </div>
-                    ` : ''}
-
+                    ${progressBlock}
                     <div class="grid" style="grid-template-columns:1fr 98px;gap:8px;padding-top:2px;">
                       <input type="text" value="${esc(pref.note||'')}" placeholder="📝 Note: Công trình tiếp theo cần làm là..." oninput="setTaskPref('${esc(t.taskKey)}',{note:this.value})" />
-                      <div class="flex items-center gap-1">
-                        <input type="number" min="0" max="1440" value="${pref.leadMin??''}" placeholder="${state.notifSettings.defaultLeadMin}p" oninput="setTaskPref('${esc(t.taskKey)}',{leadMin:this.value===''?null:Number(this.value)})" style="width:100%;" class="mono" />
-                      </div>
+                      <div class="flex items-center gap-1"><input type="number" min="0" max="1440" value="${pref.leadMin??''}" placeholder="${state.notifSettings.defaultLeadMin}p" oninput="setTaskPref('${esc(t.taskKey)}',{leadMin:this.value===''?null:Number(this.value)})" style="width:100%;" class="mono" /></div>
                     </div>
                     <div data-trig="${esc(t.taskKey)}" class="mono" style="font-size:10.5px;color:var(--text-dim);">🔔 Báo lúc ${fmtEtaSmart(trigEp, nowSec)} (trước ${effLead}p)</div>
-                  </div>
-                `;
+                  </div>`;
               }).join('') || `<div class="sub-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">Không có nâng cấp nào khớp bộ lọc.</div>`}
             </div>
           </section>
-
-          <!-- Helpers & Clock Tower -->
           <section class="card">
             <h3 style="margin:0 0 10px 0;font-size:14px;">🤝 Helpers &amp; Clock Tower</h3>
             <div class="grid-5">
@@ -1911,8 +1082,6 @@
               ${(()=>{const ct=(v.exportJson?.boosts?.clocktower_cooldown||0)+(v.exportJson?.timestamp||nowSec);return `<div class="sub-card"><div class="flex justify-between"><strong>Clock Tower</strong><span style="font-size:11px;color:var(--text-muted);">BB</span></div>${ct<=nowSec?'<div style="color:var(--emerald);font-weight:700;font-size:12px;">✓ Sẵn sàng</div>':`<div data-hcd="${ct}" class="mono" style="color:var(--cyan);font-weight:700;font-size:12px;">${fmtCountdown(ct-nowSec)}</div><div class="mono" style="font-size:10.5px;color:var(--text-muted);">${fmtEtaSmart(ct,nowSec)}</div>`}</div>`;})()}
             </div>
           </section>
-
-          <!-- Alerts & Quick Calculator -->
           <div class="grid-2">
             <section class="card flex-col gap-2">
               <div class="flex justify-between items-center"><h3 style="margin:0;font-size:14px;">🚨 Cảnh báo từ Plan Rules</h3><button class="btn btn-sm" onclick="switchTab('rules')">Mở Rules →</button></div>
@@ -1928,134 +1097,50 @@
               <div id="calc-out" class="sub-card mono" style="font-size:12px;"></div>
             </section>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function updateCalc() {
       const out = document.getElementById('calc-out'); if (!out) return;
       const v = getActiveVillage(); if (!v) return;
-      const nowSec = getNowSec(), m = v.manual || DEFAULT_MANUAL;
-      const raw = parseDurationStr(state.calcInput);
+      const nowSec = getNowSec(), m = v.manual || DEFAULT_MANUAL, raw = parseDurationStr(state.calcInput);
       const eff = Math.round(raw * (state.calcApplyBoost ? Math.max(0.2, 1 - (m.time_boost_pct||0)/100) : 1));
       const soon = extractActiveTimers(v, nowSec).filter(t => t.stream === 'home_builder' && !t.isCompleted).sort((a,b)=>a.rawFinishEpoch-b.rawFinishEpoch)[0];
-      const start = (state.calcStartMode === 'next_free' && soon) ? soon.rawFinishEpoch : nowSec;
-      const end = start + eff;
+      const start = (state.calcStartMode === 'next_free' && soon) ? soon.rawFinishEpoch : nowSec, end = start + eff;
       out.innerHTML = `<div style="color:var(--cyan);font-weight:700;">${eff>0?fmtCountdown(eff):'Nhập thời lượng'}</div><div>ETA: <strong>${eff>0?fmtEtaSmart(end,nowSec):'--'}</strong></div>${eff>0&&isInSleepWindow(end,m.sleep_start,m.sleep_end)?'<div style="color:var(--amber);">🌙 Rơi giờ ngủ</div>':''}`;
     }
 
-    // ---------- TAB 2: GANTT ----------
     function renderTabGantt(v, nowSec) {
-      const m = v.manual || DEFAULT_MANUAL;
-      const tasks = filterAndSortTasks(extractActiveTimers(v, nowSec)).filter(t => state.ganttShowBB || !t.stream.startsWith('bb'));
-      const zoomSec = state.ganttZoomHours * 3600;
-      const startEp = nowSec - Math.round(zoomSec * 0.04), endEp = startEp + zoomSec;
-      const pct = ep => Math.max(0, Math.min(100, ((ep - startEp) / zoomSec) * 100));
-      const nowPct = pct(nowSec);
+      const m = v.manual || DEFAULT_MANUAL, tasks = filterAndSortTasks(extractActiveTimers(v, nowSec)).filter(t => state.ganttShowBB || !t.stream.startsWith('bb'));
+      const zoomSec = state.ganttZoomHours * 3600, startEp = nowSec - Math.round(zoomSec * 0.04), endEp = startEp + zoomSec;
+      const pct = ep => Math.max(0, Math.min(100, ((ep - startEp) / zoomSec) * 100)), nowPct = pct(nowSec);
       const sleeps = []; let inS = false, sA = 0;
-      for (let t = startEp; t <= endEp; t += 1800) {
-        const s = isInSleepWindow(t, m.sleep_start, m.sleep_end);
-        if (s && !inS) { inS = true; sA = t; } else if (!s && inS) { inS = false; sleeps.push([sA, t]); }
-      }
+      for (let t = startEp; t <= endEp; t += 1800) { const s = isInSleepWindow(t, m.sleep_start, m.sleep_end); if (s && !inS) { inS = true; sA = t; } else if (!s && inS) { inS = false; sleeps.push([sA, t]); } }
       if (inS) sleeps.push([sA, endEp]);
       const sleepHtml = sleeps.map(([a,b])=>`<div class="gantt-sleep" style="left:${pct(a)}%;width:${Math.max(0.5,pct(b)-pct(a))}%;"></div>`).join('');
-      return `
-        <div class="card flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h2 style="margin:0;font-size:15px;">📅 Timeline Gantt (sắp xếp theo ${esc(state.sortMode)})</h2><div style="font-size:11.5px;color:var(--text-muted);">Sọc tím: giờ ngủ (${m.sleep_start}–${m.sleep_end}) · Vạch đỏ: Hiện tại</div></div>
-            <div class="flex items-center gap-2">
-              <div class="theme-seg">${[24,48,72].map(h=>`<button type="button" class="${state.ganttZoomHours===h?'active':''}" onclick="state.ganttZoomHours=${h};renderMain();">${h}h</button>`).join('')}</div>
-              <label class="flex items-center gap-1" style="font-size:12px;"><input type="checkbox" class="toggle" ${state.ganttShowBB?'checked':''} onchange="state.ganttShowBB=this.checked;renderMain();" /> Builder Base</label>
-            </div>
-          </div>
-          <div class="gantt-wrap"><div class="gantt-grid">
-            ${tasks.map(t => `<div class="gantt-row">
-              <div class="gantt-label"><div class="truncate" style="font-size:12px;font-weight:700;">${esc(t.name)} <span class="mono" style="color:var(--amber);font-size:11px;">${t.fromLvl}→${t.toLvl}</span></div><div style="font-size:10.5px;color:var(--text-muted);">${esc(t.categoryLabel)}</div></div>
-              <div class="gantt-track">${sleepHtml}<div style="position:absolute;top:0;bottom:0;left:${nowPct}%;width:2px;background:var(--rose);z-index:4;"></div><div class="gantt-bar mono" style="left:${t.isCompleted?Math.max(0,nowPct-14):nowPct}%;width:${t.isCompleted?14:Math.max(6,pct(t.rawFinishEpoch)-nowPct)}%;">${t.isCompleted?'✓ Xong':fmtShortDur(t.rawRemSec)+' → '+fmtEtaSmart(t.rawFinishEpoch,nowSec)}</div></div>
-            </div>`).join('')}
-          </div></div>
-        </div>`;
+      return `<div class="card flex-col gap-3"><div class="flex flex-wrap items-center justify-between gap-2"><div><h2 style="margin:0;font-size:15px;">📅 Timeline Gantt (sắp xếp theo ${esc(state.sortMode)})</h2><div style="font-size:11.5px;color:var(--text-muted);">Sọc tím: giờ ngủ (${m.sleep_start}–${m.sleep_end}) · Vạch đỏ: Hiện tại</div></div><div class="flex items-center gap-2"><div class="theme-seg">${[24,48,72].map(h=>`<button type="button" class="${state.ganttZoomHours===h?'active':''}" onclick="state.ganttZoomHours=${h};renderMain();">${h}h</button>`).join('')}</div><label class="flex items-center gap-1" style="font-size:12px;"><input type="checkbox" class="toggle" ${state.ganttShowBB?'checked':''} onchange="state.ganttShowBB=this.checked;renderMain();" /> Builder Base</label></div></div><div class="gantt-wrap"><div class="gantt-grid">${tasks.map(t => `<div class="gantt-row"><div class="gantt-label"><div class="truncate" style="font-size:12px;font-weight:700;">${esc(t.name)} <span class="mono" style="color:var(--amber);font-size:11px;">${t.fromLvl}→${t.toLvl}</span></div><div style="font-size:10.5px;color:var(--text-muted);">${esc(t.categoryLabel)}</div></div><div class="gantt-track">${sleepHtml}<div style="position:absolute;top:0;bottom:0;left:${nowPct}%;width:2px;background:var(--rose);z-index:4;"></div><div class="gantt-bar mono" style="left:${t.isCompleted?Math.max(0,nowPct-14):nowPct}%;width:${t.isCompleted?14:Math.max(6,pct(t.rawFinishEpoch)-nowPct)}%;">${t.isCompleted?'✓ Xong':fmtShortDur(t.rawRemSec)+' → '+fmtEtaSmart(t.rawFinishEpoch,nowSec)}</div></div></div>`).join('')}</div></div></div>`;
     }
 
-    // ---------- TAB 3: CÔNG TRÌNH & BẪY ----------
     function renderTabBuildings(v, nowSec) {
       if (!v.exportJson) return `<div class="card" style="text-align:center;color:var(--text-muted);">Chưa nạp Data Export JSON.</div>`;
       const q = state.bldgSearch.trim().toLowerCase(), ts = v.exportJson.timestamp || nowSec, el = Math.max(0, nowSec - ts);
-      const rows = (v.exportJson.buildings || []).filter(b => {
-        const name = resolveEntityName('buildings', b.data);
-        if (state.bldgFilter === 'upgrading' && b.timer === undefined) return false;
-        if (state.bldgFilter === 'gear_up' && !b.gear_up) return false;
-        if (q && !name.toLowerCase().includes(q) && !String(b.data).includes(q)) return false;
-        return true;
-      });
-      return `
-        <div class="card flex-col gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <input type="text" value="${esc(state.bldgSearch)}" oninput="state.bldgSearch=this.value;renderMain();" placeholder="Tìm tên hoặc ID..." />
-            ${[['all','Tất cả'],['upgrading','Đang nâng'],['gear_up','Có gear_up']].map(([k,l])=>`<button class="pill-btn ${state.bldgFilter===k?'active':''}" onclick="state.bldgFilter='${k}';renderMain();">${l}</button>`).join('')}
-          </div>
-          <div class="tbl-wrap"><table><thead><tr><th>Công trình</th><th>Cấp</th><th>SL</th><th>Trạng thái</th></tr></thead><tbody>
-            ${rows.map(b => {
-              const rem = b.timer !== undefined ? Math.max(0, b.timer - el) : 0;
-              return `<tr><td><strong>${esc(resolveEntityName('buildings', b.data))}</strong></td><td class="mono">Lv.${b.lvl}${b.weapon?` (W${b.weapon})`:''}</td><td class="mono">×${b.cnt??1}</td><td>${b.gear_up?'<span class="badge badge-amber">gear_up</span> ':''}${b.timer!==undefined?`<span class="mono" style="color:var(--cyan);">${rem>0?fmtCountdown(rem)+' • '+fmtEtaSmart(ts+b.timer,nowSec):'✓ Đã xong'}</span>`:'<span style="color:var(--text-muted);">Rảnh</span>'}</td></tr>`;
-            }).join('')}
-          </tbody></table></div>
-        </div>`;
+      const rows = (v.exportJson.buildings || []).filter(b => { const name = resolveEntityName('buildings', b.data); if (state.bldgFilter === 'upgrading' && b.timer === undefined) return false; if (state.bldgFilter === 'gear_up' && !b.gear_up) return false; if (q && !name.toLowerCase().includes(q) && !String(b.data).includes(q)) return false; return true; });
+      return `<div class="card flex-col gap-3"><div class="flex flex-wrap items-center gap-2"><input type="text" value="${esc(state.bldgSearch)}" oninput="state.bldgSearch=this.value;renderMain();" placeholder="Tìm tên hoặc ID..." />${[['all','Tất cả'],['upgrading','Đang nâng'],['gear_up','Có gear_up']].map(([k,l])=>`<button class="pill-btn ${state.bldgFilter===k?'active':''}" onclick="state.bldgFilter='${k}';renderMain();">${l}</button>`).join('')}</div><div class="tbl-wrap"><table><thead><tr><th>Công trình</th><th>Cấp</th><th>SL</th><th>Trạng thái</th></tr></thead><tbody>${rows.map(b => { const rem = b.timer !== undefined ? Math.max(0, b.timer - el) : 0; return `<tr><td><strong>${esc(resolveEntityName('buildings', b.data))}</strong></td><td class="mono">Lv.${b.lvl}${b.weapon?` (W${b.weapon})`:''}</td><td class="mono">×${b.cnt??1}</td><td>${b.gear_up?'<span class="badge badge-amber">gear_up</span> ':''}${b.timer!==undefined?`<span class="mono" style="color:var(--cyan);">${rem>0?fmtCountdown(rem)+' • '+fmtEtaSmart(ts+b.timer,nowSec):'✓ Đã xong'}</span>`:'<span style="color:var(--text-muted);">Rảnh</span>'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
     }
 
-    // ---------- TAB 4: TƯỚNG, LÍNH & PET ----------
     function renderTabArmy(v) {
-      const api = v.apiJson;
-      if (!api) return `<div class="card" style="text-align:center;color:var(--text-muted);">Chưa nạp Developer API JSON.</div>`;
-      return `
-        <div class="flex-col gap-3">
-          <div class="flex flex-wrap gap-1.5">
-            ${[['heroes','👑 Tướng & Trang bị'],['troops','⚔️ Lính & Phép'],['pets','🐾 Pet & Máy'],['bb','🛠️ Builder Base (BH9)']].map(([k,l])=>`<button class="pill-btn ${state.armySubTab===k?'active':''}" onclick="state.armySubTab='${k}';renderMain();">${l}</button>`).join('')}
-          </div>
-          ${state.armySubTab==='heroes' ? `
-            <div class="grid-3">${(api.heroes||[]).filter(h=>h.village==='home').map(h=>`<div class="card flex-col gap-2"><div class="flex justify-between"><strong>${esc(h.name)}</strong><span class="mono" style="color:var(--amber);font-weight:700;">${h.level}/${h.maxLevel}</span></div><div class="flex flex-wrap gap-1">${(h.equipment||[]).map(e=>`<span class="badge mono">${esc(e.name)} ${e.level}/${e.maxLevel}</span>`).join('')}</div></div>`).join('')}</div>
-            <div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Trang bị đã sở hữu (${(api.heroEquipment||[]).length} / Export ${(v.exportJson?.equipment||[]).length})</h3><div class="grid-4">${(api.heroEquipment||[]).map(e=>`<div class="sub-card flex justify-between"><span>${esc(e.name)}</span><span class="mono" style="color:var(--amber);">${e.level}/${e.maxLevel}</span></div>`).join('')}</div></div>
-          ` : state.armySubTab==='troops' ? `
-            <div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Lính Làng chính</h3><div class="grid-4">${(api.troops||[]).filter(t=>t.village==='home').map(t=>`<div class="sub-card flex justify-between"><span>${esc(t.name)} ${t.superTroopIsActive?'<span class="badge badge-violet">Active</span>':''}</span><span class="mono">${t.level}/${t.maxLevel}</span></div>`).join('')}</div></div>
-            <div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Phép</h3><div class="grid-4">${(api.spells||[]).map(s=>`<div class="sub-card flex justify-between"><span>${esc(s.name)}</span><span class="mono" style="color:var(--violet);">${s.level}/${s.maxLevel}</span></div>`).join('')}</div></div>
-          ` : state.armySubTab==='pets' ? `
-            <div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Pet &amp; Máy công thành</h3><div class="grid-4">${(api.troops||[]).filter(t=>['L.A.S.S.I','Mighty Yak','Electro Owl','Unicorn','Wall Wrecker','Battle Blimp','Stone Slammer','Log Launcher','Flame Flinger','Siege Barracks'].includes(t.name)).map(t=>`<div class="sub-card flex justify-between"><span>${esc(t.name)}</span><span class="mono">${t.level}/${t.maxLevel}</span></div>`).join('')}</div></div>
-          ` : `
-            <div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Builder Base (BH${api.builderHallLevel||'?'})</h3><div class="grid-4">${[...(api.heroes||[]).filter(h=>h.village==='builderBase'), ...(api.troops||[]).filter(t=>t.village==='builderBase')].map(x=>`<div class="sub-card flex justify-between"><span>${esc(x.name)}</span><span class="mono">${x.level}/${x.maxLevel}</span></div>`).join('')}</div></div>
-          `}
-        </div>`;
+      const api = v.apiJson; if (!api) return `<div class="card" style="text-align:center;color:var(--text-muted);">Chưa nạp Developer API JSON.</div>`;
+      return `<div class="flex-col gap-3"><div class="flex flex-wrap gap-1.5">${[['heroes','👑 Tướng & Trang bị'],['troops','⚔️ Lính & Phép'],['pets','🐾 Pet & Máy'],['bb','🛠️ Builder Base (BH9)']].map(([k,l])=>`<button class="pill-btn ${state.armySubTab===k?'active':''}" onclick="state.armySubTab='${k}';renderMain();">${l}</button>`).join('')}</div>${state.armySubTab==='heroes' ? `<div class="grid-3">${(api.heroes||[]).filter(h=>h.village==='home').map(h=>`<div class="card flex-col gap-2"><div class="flex justify-between"><strong>${esc(h.name)}</strong><span class="mono" style="color:var(--amber);font-weight:700;">${h.level}/${h.maxLevel}</span></div><div class="flex flex-wrap gap-1">${(h.equipment||[]).map(e=>`<span class="badge mono">${esc(e.name)} ${e.level}/${e.maxLevel}</span>`).join('')}</div></div>`).join('')}</div><div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Trang bị đã sở hữu (${(api.heroEquipment||[]).length} / Export ${(v.exportJson?.equipment||[]).length})</h3><div class="grid-4">${(api.heroEquipment||[]).map(e=>`<div class="sub-card flex justify-between"><span>${esc(e.name)}</span><span class="mono" style="color:var(--amber);">${e.level}/${e.maxLevel}</span></div>`).join('')}</div></div>` : state.armySubTab==='troops' ? `<div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Lính Làng chính</h3><div class="grid-4">${(api.troops||[]).filter(t=>t.village==='home').map(t=>`<div class="sub-card flex justify-between"><span>${esc(t.name)} ${t.superTroopIsActive?'<span class="badge badge-violet">Active</span>':''}</span><span class="mono">${t.level}/${t.maxLevel}</span></div>`).join('')}</div></div><div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Phép</h3><div class="grid-4">${(api.spells||[]).map(s=>`<div class="sub-card flex justify-between"><span>${esc(s.name)}</span><span class="mono" style="color:var(--violet);">${s.level}/${s.maxLevel}</span></div>`).join('')}</div></div>` : state.armySubTab==='pets' ? `<div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Pet &amp; Máy công thành</h3><div class="grid-4">${(api.troops||[]).filter(t=>['L.A.S.S.I','Mighty Yak','Electro Owl','Unicorn','Wall Wrecker','Battle Blimp','Stone Slammer','Log Launcher','Flame Flinger','Siege Barracks'].includes(t.name)).map(t=>`<div class="sub-card flex justify-between"><span>${esc(t.name)}</span><span class="mono">${t.level}/${t.maxLevel}</span></div>`).join('')}</div></div>` : `<div class="card"><h3 style="margin:0 0 10px 0;font-size:14px;">Builder Base (BH${api.builderHallLevel||'?'})</h3><div class="grid-4">${[...(api.heroes||[]).filter(h=>h.village==='builderBase'), ...(api.troops||[]).filter(t=>t.village==='builderBase')].map(x=>`<div class="sub-card flex justify-between"><span>${esc(x.name)}</span><span class="mono">${x.level}/${x.maxLevel}</span></div>`).join('')}</div></div>`}</div>`;
     }
 
-    // ---------- TAB 5: PLAN RULES ----------
     function renderTabRules(v, nowSec) {
       const snap = v ? buildRuleSnap(v, nowSec) : null;
-      return `
-        <div class="flex-col gap-4">
-          <div class="card flex-col gap-3">
-            <div class="flex justify-between items-center"><h2 style="margin:0;font-size:15px;">🧩 Plan Rules (${state.rulePacks.length})</h2><button class="btn btn-sm" onclick="state.rulePacks=[JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))];saveState();renderMain();">Khôi phục mẫu TH18</button></div>
-            ${state.rulePacks.map(p => {
-              const evs = snap ? evaluateRulePack(p, snap) : [];
-              return `<div class="sub-card flex-col gap-2">
-                <div class="flex justify-between items-center flex-wrap gap-2"><div><strong>${esc(p.title)}</strong> <span class="badge badge-cyan mono">${esc(p.village_scope||'*')}</span></div><div class="flex gap-1.5 items-center"><input type="checkbox" class="toggle" ${p.enabled?'checked':''} onchange="const x=state.rulePacks.find(i=>i.pack_id==='${esc(p.pack_id)}');if(x){x.enabled=!x.enabled;saveState();renderMain();}" /><button class="btn btn-sm" onclick="downloadFile('${esc(p.pack_id)}.json',JSON.stringify(state.rulePacks.find(i=>i.pack_id==='${esc(p.pack_id)}'),null,2))">↓ .json</button><button class="btn btn-sm btn-danger" onclick="state.rulePacks=state.rulePacks.filter(i=>i.pack_id!=='${esc(p.pack_id)}');saveState();renderMain();">Xóa</button></div></div>
-                ${(p.rules||[]).map(r => { const ev = evs.find(x => x.id === r.id); return `<div class="flex justify-between items-center gap-2" style="padding:8px;border-radius:8px;background:var(--surface);border:1px solid var(--border-soft);"><div><span class="badge ${ev?.status==='pass'?'badge-emerald':ev?.status==='alert'?'badge-amber':''}">${ev?ev.status.toUpperCase():'OFF'}</span> <code class="mono" style="font-size:11.5px;">${esc(r.id)}</code><div style="font-size:12px;color:var(--text-2);margin-top:2px;">${esc(ev?ev.message:r.message)}</div></div><input type="checkbox" class="toggle" ${r.enabled!==false?'checked':''} onchange="const x=state.rulePacks.find(i=>i.pack_id==='${esc(p.pack_id)}')?.rules.find(i=>i.id==='${esc(r.id)}');if(x){x.enabled=x.enabled===false?true:false;saveState();renderMain();}" /></div>`; }).join('')}
-              </div>`;
-            }).join('')}
-          </div>
-          <div class="card flex-col gap-2">
-            <h3 style="margin:0;font-size:14px;">➕ Import Rule Pack JSON</h3>
-            <textarea id="rule-ta" rows="5" placeholder='{"schema_version":"1.0","pack_id":"...","rules":[...]}'></textarea>
-            <div><button class="btn btn-primary" onclick="try{const o=JSON.parse(document.getElementById('rule-ta').value);if(!o.pack_id||!Array.isArray(o.rules))throw new Error('Thiếu pack_id/rules');const i=state.rulePacks.findIndex(x=>x.pack_id===o.pack_id);if(i>=0)state.rulePacks[i]=o;else state.rulePacks.push(o);saveState();renderMain();showToast('Đã nạp Rule Pack!');}catch(e){showToast(e.message,'err');}">Nạp Rule Pack</button></div>
-          </div>
-        </div>`;
+      return `<div class="flex-col gap-4"><div class="card flex-col gap-3"><div class="flex justify-between items-center"><h2 style="margin:0;font-size:15px;">🧩 Plan Rules (${state.rulePacks.length})</h2><button class="btn btn-sm" onclick="state.rulePacks=[JSON.parse(JSON.stringify(PRELOADED_RULE_PACK))];saveState();renderMain();">Khôi phục mẫu TH18</button></div>${state.rulePacks.map(p => { const evs = snap ? evaluateRulePack(p, snap) : []; return `<div class="sub-card flex-col gap-2"><div class="flex justify-between items-center flex-wrap gap-2"><div><strong>${esc(p.title)}</strong> <span class="badge badge-cyan mono">${esc(p.village_scope||'*')}</span></div><div class="flex gap-1.5 items-center"><input type="checkbox" class="toggle" ${p.enabled?'checked':''} onchange="const x=state.rulePacks.find(i=>i.pack_id==='${esc(p.pack_id)}');if(x){x.enabled=!x.enabled;saveState();renderMain();}" /><button class="btn btn-sm" onclick="downloadFile('${esc(p.pack_id)}.json',JSON.stringify(state.rulePacks.find(i=>i.pack_id==='${esc(p.pack_id)}'),null,2))">↓ .json</button><button class="btn btn-sm btn-danger" onclick="state.rulePacks=state.rulePacks.filter(i=>i.pack_id!=='${esc(p.pack_id)}');saveState();renderMain();">Xóa</button></div></div>${(p.rules||[]).map(r => { const ev = evs.find(x => x.id === r.id); return `<div class="flex justify-between items-center gap-2" style="padding:8px;border-radius:8px;background:var(--surface);border:1px solid var(--border-soft);"><div><span class="badge ${ev?.status==='pass'?'badge-emerald':ev?.status==='alert'?'badge-amber':''}">${ev?ev.status.toUpperCase():'OFF'}</span> <code class="mono" style="font-size:11.5px;">${esc(r.id)}</code><div style="font-size:12px;color:var(--text-2);margin-top:2px;">${esc(ev?ev.message:r.message)}</div></div><input type="checkbox" class="toggle" ${r.enabled!==false?'checked':''} onchange="const x=state.rulePacks.find(i=>i.pack_id==='${esc(p.pack_id)}')?.rules.find(i=>i.id==='${esc(r.id)}');if(x){x.enabled=x.enabled===false?true:false;saveState();renderMain();}" /></div>`; }).join('')}</div>`; }).join('')}</div><div class="card flex-col gap-2"><h3 style="margin:0;font-size:14px;">➕ Import Rule Pack JSON</h3><textarea id="rule-ta" rows="5" placeholder='{"schema_version":"1.0","pack_id":"...","rules":[...]}'></textarea><div><button class="btn btn-primary" onclick="try{const o=JSON.parse(document.getElementById('rule-ta').value);if(!o.pack_id||!Array.isArray(o.rules))throw new Error('Thiếu pack_id/rules');const i=state.rulePacks.findIndex(x=>x.pack_id===o.pack_id);if(i>=0)state.rulePacks[i]=o;else state.rulePacks.push(o);saveState();renderMain();showToast('Đã nạp Rule Pack!');}catch(e){showToast(e.message,'err');}">Nạp Rule Pack</button></div></div></div>`;
     }
 
-    // ---------- TAB 6: THÔNG BÁO (WITH v0.2.1 DELAYED TEST) ----------
     function renderTabNotifications(nowSec) {
-      const s = state.notifSettings, perm = ('Notification' in window) ? Notification.permission : 'unsupported';
-      const info = getTestInfo();
-      const tasks = getActiveVillage() ? extractActiveTimers(getActiveVillage(), nowSec) : [];
+      const s = state.notifSettings, perm = ('Notification' in window) ? Notification.permission : 'unsupported', info = getTestInfo(), tasks = getActiveVillage() ? extractActiveTimers(getActiveVillage(), nowSec) : [];
       const pct = testNotifState.totalSec > 0 ? Math.min(100, ((testNotifState.totalSec - testNotifState.remSec) / testNotifState.totalSec) * 100) : 0;
-
       return `
         <div class="flex-col gap-4">
           <div class="card flex-col gap-3">
@@ -2074,12 +1159,11 @@
               <div class="sub-card flex-col gap-2" style="font-size:12px;">
                 <label class="flex justify-between items-center"><span>Bật kiểm tra thông báo tự động</span><input type="checkbox" class="toggle" ${s.enabled?'checked':''} onchange="state.notifSettings.enabled=this.checked;saveState();" /></label>
                 <label class="flex justify-between items-center"><span>Phát âm thanh nhắc (Web Audio)</span><input type="checkbox" class="toggle" ${s.soundEnabled?'checked':''} onchange="state.notifSettings.soundEnabled=this.checked;saveState();" /></label>
+                <label class="flex justify-between items-center"><span>Hiện thanh tiến độ (%) trên thẻ nâng cấp</span><input type="checkbox" class="toggle" ${state.showProgressBar ? 'checked' : ''} onchange="setShowProgressBar(this.checked)" /></label>
                 <input type="text" value="${esc(s.defaultNote||'')}" placeholder="Ghi chú mặc định..." oninput="state.notifSettings.defaultNote=this.value;saveState();" />
               </div>
             </div>
           </div>
-
-          <!-- Delayed Test Card -->
           <div class="card flex-col gap-3" style="border-color:var(--violet-bd);">
             <div><h3 style="margin:0;font-size:14px;">🧪 Thử nghiệm thông báo (Delayed Test · 3–5 giây)</h3><div style="font-size:11.5px;color:var(--text-muted);">Bấm Test → chuyển tab/thu nhỏ trình duyệt để xem thông báo hiển thị cấp trình duyệt/OS.</div></div>
             <div class="grid-2">
@@ -2106,14 +1190,13 @@
               <div class="flex-col gap-1.5">
                 <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Live Preview</span>
                 <div class="notif-preview-card">
-                  <div style="font-size:10.5px;color:var(--cyan);font-weight:700;">My laziness v0.2.2 · Trình duyệt / OS</div>
+                  <div style="font-size:10.5px;color:var(--cyan);font-weight:700;">My laziness v0.2.3 · Trình duyệt / OS</div>
                   <div style="font-size:12.5px;font-weight:700;margin-top:2px;">${esc(info.title)}</div>
                   <div style="font-size:11.5px;color:var(--text-2);margin-top:3px;">${esc(info.body)}</div>
                 </div>
               </div>
             </div>
           </div>
-
           <div class="card flex-col gap-2">
             <div class="flex justify-between items-center"><h3 style="margin:0;font-size:14px;">📜 Lịch sử (${state.notifLogs.length})</h3><div class="flex gap-1.5"><button class="btn btn-sm" onclick="state.notifLogs.forEach(l=>l.read=true);saveState();updateBadges();renderMain();">Đã đọc hết</button><button class="btn btn-sm btn-danger" onclick="state.notifLogs=[];saveState();updateBadges();renderMain();">Xóa</button></div></div>
             ${state.notifLogs.map(l=>`<div class="sub-card"><div class="flex justify-between"><strong style="font-size:12px;">${esc(l.title)}</strong><span class="mono" style="font-size:10.5px;color:var(--text-muted);">${fmtFullTime(l.ts)}</span></div><div style="font-size:11.5px;color:var(--text-2);">${esc(l.body)}</div></div>`).join('')||`<div style="font-size:12px;color:var(--text-muted);">Chưa có thông báo.</div>`}
@@ -2121,123 +1204,43 @@
         </div>`;
     }
 
-    // ---------- TAB 7: LÀNG & DỮ LIỆU ----------
     function renderTabImport() {
       const av = getActiveVillage(), m = av?.manual || DEFAULT_MANUAL;
-      return `
-        <div class="flex-col gap-4">
-          <div class="grid-2">
-            <div class="card flex-col gap-2">
-              <h3 style="margin:0;font-size:14px;color:var(--emerald);">1. Data Export JSON (Trong game — hằng ngày)</h3>
-              <textarea id="ta-exp" rows="5" placeholder='{"tag":"#L2RPGLU2U","timestamp":...,"buildings":[...]}'></textarea>
-              <div class="flex gap-2"><button class="btn btn-emerald" onclick="submitTa('export','ta-exp')">Nạp Data Export</button><label class="btn">File .json<input type="file" accept=".json" hidden onchange="readImportFile(event,'export')" /></label></div>
-            </div>
-            <div class="card flex-col gap-2">
-              <h3 style="margin:0;font-size:14px;color:var(--cyan);">2. Developer API JSON (Bổ sung hồ sơ)</h3>
-              <textarea id="ta-api" rows="5" placeholder='{"tag":"#L2RPGLU2U","name":"...","townHallLevel":...}'></textarea>
-              <div class="flex gap-2"><button class="btn btn-primary" onclick="submitTa('api','ta-api')">Nạp Developer API</button><label class="btn">File .json<input type="file" accept=".json" hidden onchange="readImportFile(event,'api')" /></label></div>
-            </div>
-          </div>
-
-          <div class="card flex-col gap-3">
-            <div class="flex flex-wrap justify-between items-center gap-2"><h3 style="margin:0;font-size:14px;">🏘️ Quản lý làng (${state.villages.length})</h3><div class="flex gap-2"><button class="btn btn-sm btn-emerald" onclick="downloadFile('my-laziness-v022-backup.json', JSON.stringify({state, customTotals:state.customTotals, taskTracker:state.taskTracker, theme:localStorage.getItem(KEY_THEME)||'dark'},null,2))">↓ Backup toàn bộ</button><label class="btn btn-sm">↑ Khôi phục<input type="file" accept=".json" hidden onchange="restoreBackup(event)" /></label></div></div>
-            <div class="grid-3">${state.villages.map(v=>`<div class="sub-card flex-col gap-2"><div class="flex justify-between"><strong>${esc(resolveVillageName(v))}</strong><span class="mono" style="color:var(--cyan);font-size:11px;">${esc(v.tag)}</span></div><div class="flex gap-2"><button class="btn btn-sm btn-primary" onclick="selectVillage('${esc(v.id)}');switchTab('progress');">Chọn</button><button class="btn btn-sm btn-danger" style="margin-left:auto;" onclick="openDeleteVillageModal('${esc(v.id)}')">🗑️ Xóa</button></div></div>`).join('')}</div>
-          </div>
-
-          ${av ? `<div class="card flex-col gap-2"><h3 style="margin:0;font-size:14px;">📝 Thông số thủ công (${esc(resolveVillageName(av))})</h3><div class="grid-4"><label style="font-size:11px;">Ngủ từ<input class="w-full" type="time" value="${esc(m.sleep_start)}" onchange="avSetManual('sleep_start',this.value)" /></label><label style="font-size:11px;">Dậy lúc<input class="w-full" type="time" value="${esc(m.sleep_end)}" onchange="avSetManual('sleep_end',this.value)" /></label><label style="font-size:11px;">% Boost (GP)<input class="w-full" type="number" min="0" max="80" value="${m.time_boost_pct||0}" onchange="avSetManual('time_boost_pct',Number(this.value))" /></label><label style="font-size:11px;">Hạn sự kiện<input class="w-full" type="datetime-local" value="${esc(m.event_deadline||'')}" onchange="avSetManual('event_deadline',this.value)" /></label></div><input type="text" value="${esc(m.inventory_note||'')}" placeholder="Potion / Hammer / Book / CWL Medals..." onchange="avSetManual('inventory_note',this.value)" /></div>` : ''}
-        </div>`;
+      return `<div class="flex-col gap-4"><div class="grid-2"><div class="card flex-col gap-2"><h3 style="margin:0;font-size:14px;color:var(--emerald);">1. Data Export JSON (Trong game — hằng ngày)</h3><textarea id="ta-exp" rows="5" placeholder='{"tag":"#L2RPGLU2U","timestamp":...,"buildings":[...]}'></textarea><div class="flex gap-2"><button class="btn btn-emerald" onclick="submitTa('export','ta-exp')">Nạp Data Export</button><label class="btn">File .json<input type="file" accept=".json" hidden onchange="readImportFile(event,'export')" /></label></div></div><div class="card flex-col gap-2"><h3 style="margin:0;font-size:14px;color:var(--cyan);">2. Developer API JSON (Bổ sung hồ sơ)</h3><textarea id="ta-api" rows="5" placeholder='{"tag":"#L2RPGLU2U","name":"...","townHallLevel":...}'></textarea><div class="flex gap-2"><button class="btn btn-primary" onclick="submitTa('api','ta-api')">Nạp Developer API</button><label class="btn">File .json<input type="file" accept=".json" hidden onchange="readImportFile(event,'api')" /></label></div></div></div><div class="card flex-col gap-3"><div class="flex flex-wrap justify-between items-center gap-2"><h3 style="margin:0;font-size:14px;">🏘️ Quản lý làng (${state.villages.length})</h3><div class="flex gap-2"><button class="btn btn-sm btn-emerald" onclick="downloadFile('my-laziness-v023-backup.json', JSON.stringify({state, customTotals:state.customTotals, taskTracker:state.taskTracker, showProgressBar:state.showProgressBar, theme:localStorage.getItem(KEY_THEME)||'dark'},null,2))">↓ Backup toàn bộ</button><label class="btn btn-sm">↑ Khôi phục<input type="file" accept=".json" hidden onchange="restoreBackup(event)" /></label></div></div><div class="grid-3">${state.villages.map(v=>`<div class="sub-card flex-col gap-2"><div class="flex justify-between"><strong>${esc(resolveVillageName(v))}</strong><span class="mono" style="color:var(--cyan);font-size:11px;">${esc(v.tag)}</span></div><div class="flex gap-2"><button class="btn btn-sm btn-primary" onclick="selectVillage('${esc(v.id)}');switchTab('progress');">Chọn</button><button class="btn btn-sm btn-danger" style="margin-left:auto;" onclick="openDeleteVillageModal('${esc(v.id)}')">🗑️ Xóa</button></div></div>`).join('')}</div></div>${av ? `<div class="card flex-col gap-2"><h3 style="margin:0;font-size:14px;">📝 Thông số thủ công (${esc(resolveVillageName(av))})</h3><div class="grid-4"><label style="font-size:11px;">Ngủ từ<input class="w-full" type="time" value="${esc(m.sleep_start)}" onchange="avSetManual('sleep_start',this.value)" /></label><label style="font-size:11px;">Dậy lúc<input class="w-full" type="time" value="${esc(m.sleep_end)}" onchange="avSetManual('sleep_end',this.value)" /></label><label style="font-size:11px;">% Boost (GP)<input class="w-full" type="number" min="0" max="80" value="${m.time_boost_pct||0}" onchange="avSetManual('time_boost_pct',Number(this.value))" /></label><label style="font-size:11px;">Hạn sự kiện<input class="w-full" type="datetime-local" value="${esc(m.event_deadline||'')}" onchange="avSetManual('event_deadline',this.value)" /></label></div><input type="text" value="${esc(m.inventory_note||'')}" placeholder="Potion / Hammer / Book / CWL Medals..." onchange="avSetManual('inventory_note',this.value)" /></div>` : ''}</div>`;
     }
     function submitTa(type, id) { try { importJsonIntoVillage(type, JSON.parse(document.getElementById(id).value.trim())); document.getElementById(id).value = ''; } catch (e) { showToast(e.message, 'err'); } }
     function readImportFile(evt, type) { const f = evt.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { importJsonIntoVillage(type, JSON.parse(String(r.result)), f.name); } catch (e) { showToast(e.message, 'err'); } }; r.readAsText(f); }
     function avSetManual(k, val) { const v = getActiveVillage(); if (v) { v.manual[k] = val; saveState(); showToast('Đã lưu thông số!'); } }
     function restoreBackup(evt) {
       const f = evt.target.files?.[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => {
-        try {
-          const p = JSON.parse(String(r.result));
-          if (p.state && Array.isArray(p.state.villages)) { state = { ...state, ...p.state }; if (p.customTotals) state.customTotals = p.customTotals; if (p.taskTracker) state.taskTracker = p.taskTracker; if (p.theme) setThemePref(p.theme); }
-          else if (Array.isArray(p.villages)) { state = { ...state, ...p }; }
-          saveState(); renderAll(); showToast('Đã khôi phục backup!');
-        } catch (e) { showToast(e.message, 'err'); }
-      }; r.readAsText(f);
+      const r = new FileReader(); r.onload = () => { try { const p = JSON.parse(String(r.result)); if (p.state && Array.isArray(p.state.villages)) { state = { ...state, ...p.state }; if (p.showProgressBar !== undefined) state.showProgressBar = Boolean(p.showProgressBar); else if (p.state?.showProgressBar !== undefined) state.showProgressBar = Boolean(p.state.showProgressBar); if (p.customTotals) state.customTotals = p.customTotals; if (p.taskTracker) state.taskTracker = p.taskTracker; if (p.theme) setThemePref(p.theme); } else if (Array.isArray(p.villages)) { state = { ...state, ...p }; } saveState(); renderAll(); showToast('Đã khôi phục backup!'); } catch (e) { showToast(e.message, 'err'); } }; r.readAsText(f);
     }
+    function openQuickImportModal() { openModal(`<div class="flex-col gap-3"><h3 style="margin:0;">+ Nạp nhanh JSON (tự nhận diện)</h3><textarea id="qi-ta" rows="6" placeholder='{"tag":"#L2RPGLU2U",...}'></textarea><div class="flex justify-end gap-2"><button class="btn" onclick="closeModal()">Đóng</button><button class="btn btn-primary" onclick="try{importJsonIntoVillage('auto',JSON.parse(document.getElementById('qi-ta').value));closeModal();}catch(e){showToast(e.message,'err');}">Lưu</button></div></div>`); }
 
-    function openQuickImportModal() {
-      openModal(`<div class="flex-col gap-3"><h3 style="margin:0;">+ Nạp nhanh JSON (tự nhận diện)</h3><textarea id="qi-ta" rows="6" placeholder='{"tag":"#L2RPGLU2U",...}'></textarea><div class="flex justify-end gap-2"><button class="btn" onclick="closeModal()">Đóng</button><button class="btn btn-primary" onclick="try{importJsonIntoVillage('auto',JSON.parse(document.getElementById('qi-ta').value));closeModal();}catch(e){showToast(e.message,'err');}">Lưu</button></div></div>`);
-    }
-
-    // ---------- TAB 8: CẦU NỐI AI ----------
     function renderTabAi(v) {
       const on = Boolean(v.aiEnabled);
-      return `
-        <div class="flex-col gap-4">
-          <div class="card flex flex-wrap justify-between items-center gap-2" style="border-color:${on?'var(--emerald-bd)':'var(--rose-bd)'};">
-            <div><h2 style="margin:0;font-size:15px;">🤖 Cầu nối AI <span class="badge ${on?'badge-emerald':'badge-rose'}">${on?'ĐANG MỞ':'ĐÃ KHÓA'}</span></h2><div style="font-size:12px;color:var(--text-muted);">Mặc định TẮT: <code class="mono">window.__COC_AI_CONTEXT__ = null</code> &amp; thẻ DOM rỗng.</div></div>
-            <button class="btn ${on?'btn-danger':'btn-emerald'}" onclick="const x=getActiveVillage();if(x){x.aiEnabled=!x.aiEnabled;saveState();renderAll();}">${on?'Khóa AI':'Bật cho phép AI đọc'}</button>
-          </div>
-          <div class="grid-2">
-            <div class="card flex-col gap-2">
-              <div class="flex gap-3" style="font-size:12px;"><label><input type="checkbox" ${state.aiOpts.includeBB?'checked':''} onchange="state.aiOpts.includeBB=this.checked;renderMain();" /> Kèm Builder Base</label></div>
-              <button class="btn btn-primary" ${on?'':'disabled'} onclick="copyText(buildCompactAi(getActiveVillage()),'Đã copy gói siêu gọn!')">Copy gói siêu gọn (YAML/MD)</button>
-              <button class="btn btn-violet" ${on?'':'disabled'} onclick="copyText('Phân tích và tối ưu lịch nâng cấp:\n\n'+buildCompactAi(getActiveVillage()),'Đã copy Prompt!')">Copy Prompt hoàn chỉnh</button>
-              <button class="btn" ${on?'':'disabled'} onclick="copyText(JSON.stringify({api:getActiveVillage().apiJson,export:getActiveVillage().exportJson},null,2),'Đã copy Raw JSON!')">Copy Raw Merged JSON</button>
-            </div>
-            <div class="card">${on?`<textarea readonly rows="11" class="w-full">${esc(buildCompactAi(v))}</textarea>`:`<div style="text-align:center;padding:30px;color:var(--text-muted);">🔒 Đang khóa quyền AI.</div>`}</div>
-          </div>
-        </div>`;
+      return `<div class="flex-col gap-4"><div class="card flex flex-wrap justify-between items-center gap-2" style="border-color:${on?'var(--emerald-bd)':'var(--rose-bd)'};"><div><h2 style="margin:0;font-size:15px;">🤖 Cầu nối AI <span class="badge ${on?'badge-emerald':'badge-rose'}">${on?'ĐANG MỞ':'ĐÃ KHÓA'}</span></h2><div style="font-size:12px;color:var(--text-muted);">Mặc định TẮT: <code class="mono">window.__COC_AI_CONTEXT__ = null</code> &amp; thẻ DOM rỗng.</div></div><button class="btn ${on?'btn-danger':'btn-emerald'}" onclick="const x=getActiveVillage();if(x){x.aiEnabled=!x.aiEnabled;saveState();renderAll();}">${on?'Khóa AI':'Bật cho phép AI đọc'}</button></div><div class="grid-2"><div class="card flex-col gap-2"><div class="flex gap-3" style="font-size:12px;"><label><input type="checkbox" ${state.aiOpts.includeBB?'checked':''} onchange="state.aiOpts.includeBB=this.checked;renderMain();" /> Kèm Builder Base</label></div><button class="btn btn-primary" ${on?'':'disabled'} onclick="copyText(buildCompactAi(getActiveVillage()),'Đã copy gói siêu gọn!')">Copy gói siêu gọn (YAML/MD)</button><button class="btn btn-violet" ${on?'':'disabled'} onclick="copyText('Phân tích và tối ưu lịch nâng cấp:\n\n'+buildCompactAi(getActiveVillage()),'Đã copy Prompt!')">Copy Prompt hoàn chỉnh</button><button class="btn" ${on?'':'disabled'} onclick="copyText(JSON.stringify({api:getActiveVillage().apiJson,export:getActiveVillage().exportJson},null,2),'Đã copy Raw JSON!')">Copy Raw Merged JSON</button></div><div class="card">${on?`<textarea readonly rows="11" class="w-full">${esc(buildCompactAi(v))}</textarea>`:`<div style="text-align:center;padding:30px;color:var(--text-muted);">🔒 Đang khóa quyền AI.</div>`}</div></div></div>`;
     }
     function openShareModal() { openModal(`<textarea readonly rows="12" class="w-full">${esc(JSON.stringify(state.sharedPayload,null,2))}</textarea>`); }
     function dismissShareBanner() { document.getElementById('share-banner').classList.add('hidden'); history.replaceState(null,'',location.pathname); }
 
-    // =========================================================================
-    // 12. 1-SECOND LIVE TICK (ZERO RE-RENDER, ZERO FOCUS LOSS)
-    // =========================================================================
     function tickLiveTimers() {
-      const nowSec = getNowSec();
-      const fc = document.getElementById('footer-clock');
+      const nowSec = getNowSec(), fc = document.getElementById('footer-clock');
       if (fc) fc.textContent = `${fmtFullTime(nowSec)} (UTC+7)`;
       const v = getActiveVillage(); if (!v) return;
-      const tasks = extractActiveTimers(v, nowSec);
-      const map = {}; tasks.forEach(t => map[t.taskKey] = t);
-
-      document.querySelectorAll('[data-cd]').forEach(el => {
-        const t = map[el.getAttribute('data-cd')]; if (!t) return;
-        el.textContent = t.isCompleted ? `✓ Đã xong (${fmtAgo(nowSec - t.rawFinishEpoch)})` : fmtCountdown(t.rawRemSec);
-        el.style.color = t.isCompleted ? 'var(--emerald)' : (t.stream === 'lab' ? 'var(--violet)' : 'var(--cyan)');
-      });
-      document.querySelectorAll('[data-pfill]').forEach(el => {
-        const t = map[el.getAttribute('data-pfill')]; if (!t) return;
-        const pr = computeTaskProgress(t, nowSec);
-        el.style.width = `${pr.pct.toFixed(2)}%`;
-        el.className = `p-fill ${getProgressFillClass(t, pr)}`;
-      });
-      document.querySelectorAll('[data-psrc]').forEach(el => {
-        const t = map[el.getAttribute('data-psrc')]; if (!t) return;
-        const pr = computeTaskProgress(t, nowSec);
-        el.innerHTML = `${t.isCompleted?'':'<span class="live-dot"></span>'}${esc(pr.sourceText)}`;
-      });
-      document.querySelectorAll('[data-trig]').forEach(el => {
-        const k = el.getAttribute('data-trig'), t = map[k]; if (!t) return;
-        const lm = getEffLead(k);
-        el.textContent = `🔔 Báo lúc ${fmtEtaSmart(getTaskFin(t) - lm * 60, nowSec)} (trước ${lm}p)`;
-      });
-      document.querySelectorAll('[data-hcd]').forEach(el => {
-        const ep = Number(el.getAttribute('data-hcd')), rem = ep - nowSec;
-        el.textContent = rem > 0 ? fmtCountdown(rem) : '✓ Sẵn sàng';
-      });
+      const tasks = extractActiveTimers(v, nowSec), map = {}; tasks.forEach(t => map[t.taskKey] = t);
+      document.querySelectorAll('[data-cd]').forEach(el => { const t = map[el.getAttribute('data-cd')]; if (!t) return; el.textContent = t.isCompleted ? `✓ Đã xong (${fmtAgo(nowSec - t.rawFinishEpoch)})` : fmtCountdown(t.rawRemSec); el.style.color = t.isCompleted ? 'var(--emerald)' : (t.stream === 'lab' ? 'var(--violet)' : 'var(--cyan)'); });
+      if (state.showProgressBar) {
+        document.querySelectorAll('[data-pfill]').forEach(el => { const t = map[el.getAttribute('data-pfill')]; if (!t) return; const pr = computeTaskProgress(t, nowSec); el.style.width = `${pr.pct.toFixed(2)}%`; el.className = `p-fill ${getProgressFillClass(t, pr)}`; });
+        document.querySelectorAll('[data-psrc]').forEach(el => { const t = map[el.getAttribute('data-psrc')]; if (!t) return; const pr = computeTaskProgress(t, nowSec); el.innerHTML = `${t.isCompleted?'':'<span class="live-dot"></span>'}${esc(pr.sourceText)}`; });
+      }
+      document.querySelectorAll('[data-trig]').forEach(el => { const k = el.getAttribute('data-trig'), t = map[k]; if (!t) return; const lm = getEffLead(k); el.textContent = `🔔 Báo lúc ${fmtEtaSmart(getTaskFin(t) - lm * 60, nowSec)} (trước ${lm}p)`; });
+      document.querySelectorAll('[data-hcd]').forEach(el => { const ep = Number(el.getAttribute('data-hcd')), rem = ep - nowSec; el.textContent = rem > 0 ? fmtCountdown(rem) : '✓ Sẵn sàng'; });
     }
 
-    // Boot
     window.addEventListener('DOMContentLoaded', () => {
-      if (window.matchMedia) {
-        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-          if ((localStorage.getItem(KEY_THEME) || 'dark') === 'system') applyTheme('system');
-        });
-      }
-      loadState();
-      renderAll();
-      tickLiveTimers();
-      updateCalc();
+      if (window.matchMedia) window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if ((localStorage.getItem(KEY_THEME) || 'dark') === 'system') applyTheme('system'); });
+      loadState(); renderAll(); tickLiveTimers(); updateCalc();
       setInterval(tickLiveTimers, 1000);
       setInterval(checkAllVillagesNotifications, 10000);
       checkAllVillagesNotifications();

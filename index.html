@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
-  <title>My laziness v0.2.5 — CoC Visual Planner, Batch Import, Mobile Sheet, Rule Engine, Firebase Sync & AI Bridge</title>
+  <title>My laziness v0.2.6 — CoC Visual Planner, Batch Import, Mobile Sheet, Rule Engine, Firebase Sync & AI Bridge</title>
   <!-- Anti-flash theme script: runs before paint -->
   <script>
     (function () {
@@ -599,7 +599,7 @@
     #mobile-menu-backdrop.open { display: block; }
     #mobile-menu-popover {
       position: fixed; top: 52px; right: 10px; z-index: 66;
-      width: min(270px, calc(100vw - 20px));
+      width: min(300px, calc(100vw - 20px)); max-height: calc(100dvh - 72px); overflow-y: auto;
       background: var(--bg-elev); border: 1px solid var(--border-strong);
       border-radius: 14px; padding: 10px; box-shadow: var(--shadow);
       display: none; flex-direction: column; gap: 6px;
@@ -805,6 +805,42 @@
       #import-sheet-backdrop { align-items: flex-end; }
       #import-sheet { margin-bottom: 16px; border-bottom: 1px solid var(--border-strong); border-radius: 18px; max-height: 82vh; }
     }
+
+    /* v0.2.6 compact navigation and Base / Combo library */
+    .game-launch-btn { min-width:36px; height:36px; padding:6px 9px; font-size:16px; }
+    .menu-trigger { min-width:44px; }
+    .base-toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .base-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .base-card { overflow:hidden; padding:0; }
+    .base-thumb { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:var(--surface-2); }
+    .base-thumb-empty { aspect-ratio:16/9; display:grid; place-items:center; color:var(--text-dim); background:var(--surface-2); font-size:32px; }
+    .base-card-body { padding:12px; }
+    .base-meta { display:flex; gap:5px; flex-wrap:wrap; margin:7px 0; }
+    .base-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .base-form-grid label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--text-muted); }
+    .base-form-grid input,.base-form-grid select { width:100%; min-width:0; }
+    .base-storage-meter { padding:9px 11px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); font-size:12px; }
+    .base-storage-meter.warn { border-color:var(--amber); color:var(--amber); }
+    .base-storage-meter.danger { border-color:var(--rose); color:var(--rose); }
+    #mobile-menu-popover .m-menu-item.active { color:var(--accent); background:var(--accent-soft); }
+    #mobile-menu-popover .m-menu-section { padding:8px 7px 3px; color:var(--text-dim); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+    @media(max-width:720px) {
+      .brand { display:flex !important; flex:0 0 auto; }
+      .brand-sub { display:none; }
+      .brand-title { font-size:12px; gap:4px; }
+      .brand-logo { width:29px; height:29px; font-size:12px; }
+      .header-inner { flex-wrap:nowrap; }
+      .header-actions { width:auto; margin-left:auto; flex:1; justify-content:flex-end; }
+      .village-select-el { flex:1; min-width:64px; max-width:180px; }
+      .base-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .base-form-grid { grid-template-columns:1fr; }
+      .tabs-bar { justify-content:space-around; }
+      .tab-btn { flex:1; justify-content:center; }
+    }
+    @media(max-width:390px) {
+      .brand-title .version-badge { display:none; }
+      .base-grid { grid-template-columns:1fr; }
+    }
   </style>
 
 </head>
@@ -829,7 +865,7 @@
         <div>
           <div class="brand-title">
             <span>My laziness</span>
-            <span class="version-badge">v0.2.5</span>
+            <span class="version-badge">v0.2.6</span>
           </div>
           <div class="brand-sub">CoC Visual Planner · Rule Engine · Notifications · Firebase Sync · AI Bridge</div>
         </div>
@@ -837,17 +873,16 @@
 
       <div class="header-actions">
         <select id="village-select" class="village-select-el" title="Chọn làng"></select>
-        <button class="btn btn-sm mobile-only mobile-icon-btn" id="btn-mobile-bell" title="Thông báo" aria-label="Thông báo">
+        <a class="btn btn-sm game-launch-btn" id="btn-open-game" href="clashofclans://" title="Mở Clash of Clans" aria-label="Mở Clash of Clans">🎮</a>
+        <button class="btn btn-sm mobile-icon-btn" id="btn-mobile-bell" title="Thông báo" aria-label="Thông báo">
           <span>🔔</span>
           <span class="badge-count hidden" id="mobile-bell-badge">0</span>
         </button>
-        <button class="btn btn-sm mobile-only mobile-icon-btn" id="btn-mobile-menu" title="Menu phụ" aria-label="Menu phụ">⋯</button>
+        <button class="btn btn-sm menu-trigger" id="btn-mobile-menu" title="Menu chức năng" aria-label="Mở menu">≡ Menu</button>
         <button class="btn btn-sm desktop-only" id="btn-quick-import" title="Nhập nhanh 1 hoặc nhiều JSON">⚡ Nhập JSON</button>
         <button class="btn btn-sm desktop-only status-unconfigured" id="header-cloud-btn" title="Đồng bộ Firebase Cloud">☁️ Offline</button>
-        <select id="theme-select" class="desktop-only" title="Giao diện">
-          <option value="system">🖥️ Hệ thống</option>
-          <option value="dark">🌙 Tối</option>
-          <option value="light">☀️ Sáng</option>
+        <select id="theme-select" aria-label="Theme" style="display:none">
+          <option value="system">Auto</option><option value="dark">Dark</option><option value="light">Light</option>
         </select>
       </div>
     </div>
@@ -855,12 +890,8 @@
     <nav class="tabs-bar" id="tabs-bar" aria-label="Điều hướng chính">
       <button class="tab-btn active" data-tab="progress">⏱️ Tiến độ</button>
       <button class="tab-btn" data-tab="gantt">📊 Timeline</button>
-      <button class="tab-btn" data-tab="buildings">🏰 Công trình</button>
-      <button class="tab-btn" data-tab="army">⚔️ Quân đội</button>
-      <button class="tab-btn" data-tab="rules">📋 Rules <span class="badge-count muted" id="badge-rules">0</span></button>
       <button class="tab-btn" data-tab="notifications">🔔 Thông báo <span class="badge-count hidden" id="badge-notifs">0</span></button>
-      <button class="tab-btn" data-tab="import">📥 Làng &amp; Dữ liệu</button>
-      <button class="tab-btn" data-tab="ai">🤖 AI Bridge</button>
+      <button class="tab-btn menu-trigger" id="nav-menu-trigger" type="button">≡ Menu</button>
     </nav>
   </header>
 
@@ -875,13 +906,18 @@
     </div>
   </footer>
 
-  <!-- Mobile Overflow Menu Popover -->
+  <!-- v0.2.6 All Modules Menu: secondary modules remain available here -->
   <div id="mobile-menu-backdrop"></div>
-  <div id="mobile-menu-popover" role="menu" aria-label="Menu phụ">
-    <div class="text-xs text-dim" style="padding:2px 6px;font-weight:700">My laziness v0.2.5</div>
-    <button class="m-menu-item" id="mm-open-import"><span>📥 Dán / Nạp JSON (Lô)</span><span class="text-xs text-muted">4 acc</span></button>
-    <button class="m-menu-item" id="mm-cloud"><span>☁️ Đồng bộ Cloud</span><span class="text-xs" id="mm-cloud-status">Offline</span></button>
-    <button class="m-menu-item" id="mm-ai"><span>🤖 Mở AI Bridge</span><span class="text-xs text-muted">→</span></button>
+  <div id="mobile-menu-popover" role="menu" aria-label="Menu chức năng">
+    <div class="text-xs text-dim" style="padding:2px 6px;font-weight:700">My laziness v0.2.6 · Chức năng</div>
+    <div class="m-menu-section">Kho & quản lý làng</div>
+    <button class="m-menu-item" data-menu-tab="bases"><span>🗂️ Kho Base &amp; Combo</span><span class="text-xs text-muted">Mới</span></button>
+    <button class="m-menu-item" data-menu-tab="buildings"><span>🏰 Công trình &amp; Bẫy</span></button>
+    <button class="m-menu-item" data-menu-tab="army"><span>⚔️ Quân đội &amp; Tướng</span></button>
+    <button class="m-menu-item" data-menu-tab="rules"><span>📋 Rule Engine</span><span class="badge-count muted" id="badge-rules">0</span></button>
+    <div class="m-menu-section">Dữ liệu & tích hợp</div>
+    <button class="m-menu-item" id="mm-open-import"><span>📥 Nhập liệu &amp; Cloud Sync</span><span class="text-xs" id="mm-cloud-status">Offline</span></button>
+    <button class="m-menu-item" id="mm-ai"><span>🤖 Cầu nối AI</span><span class="text-xs text-muted">→</span></button>
     <div class="m-menu-divider"></div>
     <div class="text-xs text-muted" style="padding:2px 6px;font-weight:600">Giao diện</div>
     <div class="m-theme-group">
@@ -890,7 +926,7 @@
       <button class="m-theme-btn" data-mtheme="light">☀️ Sáng</button>
     </div>
     <div class="m-menu-divider"></div>
-    <button class="m-menu-item" id="mm-reset-fab"><span>📍 Đặt lại vị trí nút dán</span><span class="text-xs text-muted">Góc phải</span></button>
+    <button class="m-menu-item" id="mm-reset-fab"><span>📍 Đặt lại vị trí nút dán</span><span class="text-xs text-muted">FAB</span></button>
     <button class="m-menu-item danger" id="mm-delete-village"><span>🗑️ Xóa làng đang chọn</span></button>
   </div>
 
@@ -979,7 +1015,7 @@
     /* =========================================================================
        1. CONSTANTS, OPTIONAL DEFAULT CONFIG & BACKWARD-COMPATIBLE KEYS
        ========================================================================= */
-    const APP_VERSION = '0.2.5';
+    const APP_VERSION = '0.2.6';
     const STORAGE_KEY = 'my_laziness_v025_state';
     const LEGACY_STORAGE_KEYS = [
       'my_laziness_v024_state',
@@ -997,7 +1033,7 @@
 
     const FIREBASE_SDK_VERSION = '10.14.1';
     const CLOUD_SCHEMA = 'my-laziness-cloud/v1';
-    const CLOUD_WARN_BYTES = 900 * 1024;
+    const CLOUD_WARN_BYTES = 800 * 1024;
     const CLOUD_MAX_BYTES = 1000 * 1024;
 
     /*
@@ -1432,6 +1468,7 @@
         showProgressBar: false, // v0.2.3 default OFF
         showProgressExplainer: false,
         sortMode: 'soonest',
+        baseCombos: [],
         theme: localStorage.getItem(KEY_THEME) || 'system'
       };
     }
@@ -1467,6 +1504,7 @@
         notifLogs: Array.isArray(saved.notifLogs) ? saved.notifLogs : [],
         customTotals: saved.customTotals || {},
         taskTracker: saved.taskTracker || {},
+        baseCombos: Array.isArray(saved.baseCombos) ? saved.baseCombos : [],
         rulePacks: Array.isArray(saved.rulePacks) ? saved.rulePacks : [PRELOADED_RULE_PACK],
         showProgressBar: showPB !== null ? showPB === 'true' : (typeof saved.showProgressBar === 'boolean' ? saved.showProgressBar : false),
         theme: localStorage.getItem(KEY_THEME) || saved.theme || 'system'
@@ -1823,6 +1861,7 @@
           notifLogs: trimmedLogs,
           customTotals: state.customTotals,
           taskTracker: state.taskTracker,
+          baseCombos: Array.isArray(state.baseCombos) ? state.baseCombos : [],
           progressMode: state.progressMode,
           showProgressBar: state.showProgressBar,
           showProgressExplainer: state.showProgressExplainer,
@@ -1863,6 +1902,7 @@
         notifLogs: Array.isArray(p.notifLogs) ? p.notifLogs : [],
         customTotals: p.customTotals || {},
         taskTracker: p.taskTracker || {},
+        baseCombos: Array.isArray(p.baseCombos) ? p.baseCombos : (state.baseCombos || []),
         progressMode: p.progressMode || 'smart',
         showProgressBar: typeof p.showProgressBar === 'boolean' ? p.showProgressBar : false,
         showProgressExplainer: typeof p.showProgressExplainer === 'boolean' ? p.showProgressExplainer : false,
@@ -2994,6 +3034,7 @@
       const main = document.getElementById('main-content');
       if (!main) return;
       if (currentTab === 'progress') renderTabProgress();
+      else if (currentTab === 'bases') renderTabBases();
       else if (currentTab === 'gantt') renderTabGantt();
       else if (currentTab === 'buildings') renderTabBuildings();
       else if (currentTab === 'army') renderTabArmy();
@@ -3725,6 +3766,177 @@
       document.getElementById('btn-delete-active')?.addEventListener('click', () => deleteActiveVillageWithUndo());
     }
 
+
+    /* =========================================================================
+       v0.2.6 — BASE & COMBO LIBRARY
+       URL images are preferred. Local uploads are compressed to small thumbnails.
+       ========================================================================= */
+    function getVillageHallLevels(v) {
+      const api = v?.api || {};
+      const exp = v?.exportData || {};
+      const th = Number(api.townHallLevel || exp.townHallLevel || exp.townHall || 0) || 0;
+      const bh = Number(api.builderHallLevel || exp.builderHallLevel || exp.builderHall || 0) || 0;
+      return { th, bh };
+    }
+
+    function getBaseLibraryBytes() {
+      try {
+        const payload = buildCloudPayload();
+        return new TextEncoder().encode(JSON.stringify(payload)).length;
+      } catch (_) { return 0; }
+    }
+
+    function formatKB(bytes) { return `${(bytes / 1024).toFixed(1)} KB`; }
+
+    function renderTabBases() {
+      const main = document.getElementById('main-content');
+      if (!Array.isArray(state.baseCombos)) state.baseCombos = [];
+      const v = getActiveVillage();
+      const halls = getVillageHallLevels(v);
+      const all = Boolean(window.baseShowAllHalls);
+      const hallValue = halls.th || halls.bh;
+      const entries = state.baseCombos.filter(x => {
+        if (all || x.hallType === 'all') return true;
+        const targetHall = x.hallType === 'bh' ? halls.bh : halls.th;
+        return !targetHall || !Number(x.hallLevel) || Number(x.hallLevel) === targetHall;
+      });
+      const bytes = getBaseLibraryBytes();
+      const warnClass = bytes >= 900 * 1024 ? 'danger' : bytes >= 800 * 1024 ? 'warn' : '';
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">🗂️ Kho Base &amp; Combo</h2>
+              <div class="card-sub">Lưu layout, link chia sẻ và combo theo Town Hall / Builder Hall.</div></div>
+            <button class="btn btn-primary btn-sm" id="base-add-btn">＋ Thêm Base / Combo</button>
+          </div>
+          <div class="base-toolbar">
+            <label class="switch-wrap"><input type="checkbox" id="base-show-all" ${all ? 'checked' : ''}><span class="switch-track"></span><span>Xem tất cả Hall</span></label>
+            <span class="pill pill-accent">${entries.length}/${state.baseCombos.length} mục</span>
+            <span class="pill">Làng hiện tại: ${halls.th ? `TH${halls.th}` : 'TH —'} · ${halls.bh ? `BH${halls.bh}` : 'BH —'}</span>
+          </div>
+          <div class="base-storage-meter ${warnClass}" style="margin-top:12px">
+            <strong>Dung lượng payload Cloud:</strong> ${formatKB(bytes)} / 1,000 KB
+            · ${bytes >= 900*1024 ? 'Đã gần giới hạn Firestore — nên chuyển ảnh sang URL.' : bytes >= 800*1024 ? 'Cảnh báo: nên ưu tiên URL ảnh.' : 'Trong ngưỡng an toàn hiện tại.'}
+            <div class="text-xs text-dim" style="margin-top:3px">Dung lượng tính trên toàn bộ payload đồng bộ, không chỉ riêng ảnh. 800 KB là ngưỡng cảnh báo đề xuất.</div>
+          </div>
+        </div>
+        <div class="base-grid" id="base-grid">
+          ${entries.length ? entries.map(item => `
+            <article class="card base-card">
+              ${item.imageData ? `<img class="base-thumb" src="${item.imageData}" alt="${esc(item.name)}" loading="lazy">` : item.imageUrl ? `<img class="base-thumb" src="${esc(item.imageUrl)}" alt="${esc(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'base-thumb-empty',textContent:'🗺️'}))">` : `<div class="base-thumb-empty">🗺️</div>`}
+              <div class="base-card-body">
+                <strong>${esc(item.name)}</strong>
+                <div class="base-meta"><span class="pill">${esc(item.hallType === 'bh' ? 'Builder Hall' : item.hallType === 'all' ? 'All Hall' : 'Town Hall')} ${item.hallLevel ? esc(item.hallLevel) : ''}</span>${item.tags ? item.tags.split(',').map(t=>`<span class="pill pill-accent">${esc(t.trim())}</span>`).join('') : ''}</div>
+                ${item.notes ? `<div class="text-xs text-muted">${esc(item.notes)}</div>` : ''}
+                <div class="flex-row mt-2">
+                  ${item.imageUrl ? `<a class="btn btn-xs" href="${esc(item.imageUrl)}" target="_blank" rel="noopener">Mở ảnh ↗</a>` : ''}
+                  ${item.sourceUrl ? `<a class="btn btn-xs" href="${esc(item.sourceUrl)}" target="_blank" rel="noopener">Nguồn ↗</a>` : ''}
+                  <button class="btn btn-xs btn-ghost" data-base-edit="${esc(item.id)}">Sửa</button>
+                  <button class="btn btn-xs btn-ghost" data-base-delete="${esc(item.id)}">Xóa</button>
+                </div>
+              </div>
+            </article>`).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px"><div style="font-size:32px">🗺️</div><strong>Kho Base / Combo đang trống</strong><div class="text-xs text-muted mt-2">Thêm link layout hoặc tải ảnh thumbnail từ thiết bị để bắt đầu.</div></div>`}
+        </div>
+      `;
+      document.getElementById('base-show-all')?.addEventListener('change', e => { window.baseShowAllHalls = e.target.checked; renderTabBases(); });
+      document.getElementById('base-add-btn')?.addEventListener('click', () => openBaseEditor());
+      main.querySelectorAll('[data-base-edit]').forEach(btn => btn.addEventListener('click', () => openBaseEditor(btn.dataset.baseEdit)));
+      main.querySelectorAll('[data-base-delete]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.baseDelete;
+        if (!confirm('Xóa Base / Combo này?')) return;
+        state.baseCombos = state.baseCombos.filter(x => x.id !== id);
+        saveState(); renderTabBases(); showToast('Đã xóa khỏi Kho Base / Combo.', 'success');
+      }));
+    }
+
+    function openBaseEditor(editId = null) {
+      const existing = state.baseCombos.find(x => x.id === editId) || {};
+      const body = `
+        <div class="base-form-grid">
+          <label>Tên Base / Combo<input id="base-name" type="text" maxlength="100" value="${esc(existing.name || '')}" placeholder="VD: Anti 3 Star TH16"></label>
+          <label>Loại Hall<select id="base-hall-type"><option value="th">Town Hall</option><option value="bh">Builder Hall</option><option value="all">Tất cả Hall</option></select></label>
+          <label>Cấp Hall<input id="base-hall-level" type="number" min="1" max="20" value="${esc(existing.hallLevel || '')}" placeholder="VD: 16"></label>
+          <label>Tags (phân cách bằng dấu phẩy)<input id="base-tags" type="text" value="${esc(existing.tags || '')}" placeholder="anti 3 star, war, farming"></label>
+          <label style="grid-column:1/-1">Link ảnh / thumbnail URL (có thể dán YouTube)<input id="base-image-url" type="url" value="${esc(existing.imageUrl || '')}" placeholder="https://.../image.webp"></label>
+          <label style="grid-column:1/-1">Link nguồn / layout (tùy chọn)<input id="base-source-url" type="url" value="${esc(existing.sourceUrl || '')}" placeholder="Reddit / Imgur / YouTube / ..."></label>
+          <label style="grid-column:1/-1">Ghi chú<textarea id="base-notes" rows="2" maxlength="500">${esc(existing.notes || '')}</textarea></label>
+          <label style="grid-column:1/-1">Tải ảnh từ máy (tự nén thumbnail WebP / JPEG)<input id="base-image-file" type="file" accept="image/*"></label>
+        </div>
+        <div class="base-storage-meter mt-3" id="base-image-size">Ảnh cục bộ: ${existing.imageData ? formatKB(Math.ceil(existing.imageData.length * .75)) : 'Chưa có'} · Bề ngang tối đa 400px · Chất lượng 0.55</div>
+        <div class="text-xs text-muted mt-2">Khuyến nghị dùng image URL để tiết kiệm dung lượng đồng bộ. Ảnh tải lên được nén và lưu trong dữ liệu ứng dụng, vì vậy vẫn tính vào giới hạn Firestore.</div>
+      `;
+      openModal(editId ? 'Sửa Base / Combo' : 'Thêm Base / Combo', body, [
+        { label:'Hủy', cls:'', onClick: closeModal },
+        { label:'Lưu', cls:'btn-primary', close:false, onClick: async () => {
+          const name = document.getElementById('base-name')?.value.trim();
+          if (!name) { showToast('Vui lòng nhập tên Base / Combo.', 'warn'); return; }
+          const item = {
+            id: existing.id || genId('base'), name,
+            hallType: document.getElementById('base-hall-type').value,
+            hallLevel: Number(document.getElementById('base-hall-level').value) || 0,
+            tags: document.getElementById('base-tags').value.trim(),
+            imageUrl: document.getElementById('base-image-url').value.trim(),
+            sourceUrl: document.getElementById('base-source-url').value.trim(),
+            notes: document.getElementById('base-notes').value.trim(),
+            imageData: existing.imageData || '',
+            updatedAt: Date.now()
+          };
+          const file = document.getElementById('base-image-file').files[0];
+          if (file) {
+            try { item.imageData = await compressBaseImage(file); }
+            catch (err) { showToast(`Không thể nén ảnh: ${err.message}`, 'error'); return; }
+          }
+          if (item.imageUrl && !/^https?:\/\//i.test(item.imageUrl)) { showToast('Link ảnh phải bắt đầu bằng http:// hoặc https://.', 'warn'); return; }
+          if (item.sourceUrl && !/^https?:\/\//i.test(item.sourceUrl)) { showToast('Link nguồn phải bắt đầu bằng http:// hoặc https://.', 'warn'); return; }
+          const yt = item.imageUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+          if (yt) item.imageUrl = `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg`;
+          const candidate = [...state.baseCombos.filter(x => x.id !== item.id), item];
+          const old = state.baseCombos; state.baseCombos = candidate;
+          const size = getBaseLibraryBytes();
+          if (size > 1000 * 1024) {
+            state.baseCombos = old;
+            showToast('Payload vượt ngưỡng an toàn 1,000 KB. Hãy dùng image URL hoặc xóa thumbnail cục bộ.', 'error');
+            return;
+          }
+          saveState(); closeModal(); renderTabBases(); showToast('Đã lưu Base / Combo.', 'success');
+        }}
+      ]);
+      const hallSel = document.getElementById('base-hall-type');
+      if (hallSel) hallSel.value = existing.hallType || 'th';
+      document.getElementById('base-image-file')?.addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const data = await compressBaseImage(f);
+          const meter = document.getElementById('base-image-size');
+          if (meter) meter.textContent = `Thumbnail sau nén: ${formatKB(Math.ceil(data.length * .75))}`;
+        } catch (err) { showToast(`Không thể đọc ảnh: ${err.message}`, 'error'); }
+      });
+    }
+
+    function compressBaseImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) return reject(new Error('File không phải hình ảnh.'));
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, 400 / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+            canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+            const ctx = canvas.getContext('2d', { alpha:false });
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            let data = canvas.toDataURL('image/webp', 0.55);
+            if (!data.startsWith('data:image/webp')) data = canvas.toDataURL('image/jpeg', 0.55);
+            URL.revokeObjectURL(url);
+            resolve(data);
+          } catch (err) { URL.revokeObjectURL(url); reject(err); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Định dạng ảnh không hỗ trợ.')); };
+        img.src = url;
+      });
+    }
+
     function renderTabAi() {
       const main = document.getElementById('main-content');
       const v = getActiveVillage();
@@ -3811,12 +4023,19 @@
     /* =========================================================================
        12. EVENT LISTENERS & INIT
        ========================================================================= */
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         currentTab = btn.dataset.tab;
+        closeMobileMenu();
         renderAll();
       });
     });
+    document.getElementById('nav-menu-trigger')?.addEventListener('click', openMobileMenu);
+    document.querySelectorAll('[data-menu-tab]').forEach(btn => btn.addEventListener('click', () => {
+      currentTab = btn.dataset.menuTab;
+      closeMobileMenu();
+      renderAll();
+    }));
 
     document.getElementById('village-select').addEventListener('change', (e) => {
       state.activeId = e.target.value;
@@ -3925,6 +4144,9 @@
       const curTheme = state.theme || 'system';
       document.querySelectorAll('[data-mtheme]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mtheme === curTheme);
+      });
+      document.querySelectorAll('[data-menu-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.menuTab === currentTab);
       });
       const mmSt = document.getElementById('mm-cloud-status');
       if (mmSt) mmSt.textContent = (CLOUD_STATUS_UI[syncStatus] || CLOUD_STATUS_UI.unconfigured).label.replace(/^☁️\s*/, '');
@@ -4258,7 +4480,9 @@
       else openMobileMenu();
     });
     document.getElementById('mobile-menu-backdrop')?.addEventListener('click', closeMobileMenu);
-    document.getElementById('mm-open-import')?.addEventListener('click', () => openImportSheet());
+    document.getElementById('mm-open-import')?.addEventListener('click', () => {
+      closeMobileMenu(); currentTab = 'import'; renderAll();
+    });
     document.getElementById('mm-cloud')?.addEventListener('click', () => {
       closeMobileMenu();
       currentTab = 'import';
